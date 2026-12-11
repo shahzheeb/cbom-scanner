@@ -50,3 +50,30 @@ uv run cbom-scanner diff cbom_v1.json cbom_v2.json
 uv run cbom-scanner rules list
 uv run cbom-scanner rules policies
 ```
+
+## Confidence & Risk Classification
+
+### Confidence (`high`, `medium`, `low`)
+
+Each scanner/rule assigns a confidence score per occurrence, and the aggregator assigns each deduplicated asset the **highest** confidence across its merged occurrences (`high > medium > low`):
+
+| Evidence Source | Typical Confidence | Rationale |
+| --- | --- | --- |
+| **Source AST call sites** (`rules/source/*.yaml`) | `high` (`medium` for non-crypto PRNGs) | Direct cryptographic API invocation or resolved local constant; `Math.random`/`random.*` may be non-security use |
+| **Dependency manifests** (`rules/dependencies/packages.yaml`) | `high` / `medium` / `low` | `high` for single-algorithm libraries (`bcrypt`, `ml-kem`); `medium`/`low` for multi-algorithm suites (`cryptography`, `ring`) |
+| **Binary symbols & ASN.1 DER OIDs** (`rules/binary/signatures.yaml`) | `high` | Explicit imported/exported symbol (`EVP_aes_256_gcm`) or exact DER OID byte sequence |
+| **Binary linked libs, byte constants & stripped strings** | `medium` (`low` for broad OS frameworks) | Linked library (`libcrypto`), S-box/round constant match, or embedded package string |
+| **X.509 certificates & TLS configs** | `high` | Parsed certificate fields or explicit TLS protocol/cipher directives |
+
+### Risk Level (`broken`, `weak`, `quantum_vulnerable`, `quantum_safe`, `unknown`)
+
+- **Algorithms & Protocols** (defined in `src/cbom_scanner/rules/catalog/algorithms.yaml` and `src/cbom_scanner/catalog.py`):
+  - **`broken`**: Cryptographically broken or disallowed (`MD5`, `SHA-1`, `DES`, `3DES`, `RC4`, `AES-*-ECB`, `RSA < 2048`, `PRNG-NON-CRYPTO`, `TLS 1.0`/`1.1`).
+  - **`weak`**: Legacy or unauthenticated constructions (`AES-*-CBC`, `HMAC-SHA1`, `Blowfish`, `DSA`).
+  - **`quantum_vulnerable`**: Classically strong asymmetric cryptography vulnerable to Shor's algorithm (`nistQuantumSecurityLevel: 0` — `RSA >= 2048`, `ECDSA`, `ECDH`, `Ed25519`, `X25519`, `TLS 1.2`/`1.3`).
+  - **`quantum_safe`**: Symmetric/AEAD/hash/KDF primitives and NIST PQC standards (`AES-*-GCM`, `ChaCha20-Poly1305`, `SHA-256`/`512`, `ML-KEM-*`, `ML-DSA-*`, `SLH-DSA-*`).
+  - **`unknown`**: Any normalized identifier not yet present in `algorithms.yaml`.
+- **X.509 Certificates** (`classify_certificate` in `src/cbom_scanner/catalog.py`):
+  - **`broken`**: Certificate signature uses `MD5` or `SHA-1`, or RSA public key is `< 2048` bits.
+  - **`quantum_vulnerable`**: Public key uses `RSA` (`>= 2048`), `EC`, `DSA`, `Ed25519`, or `Ed448`.
+  - **`unknown`**: Any other unrecognized public key type.
