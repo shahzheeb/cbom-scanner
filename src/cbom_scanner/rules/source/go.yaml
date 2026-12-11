@@ -1,0 +1,96 @@
+rules:
+  - id: go-md5
+    algorithm: MD5
+    call_patterns: ["md5.New", "md5.Sum"]
+    confidence: high
+
+  - id: go-sha1
+    algorithm: SHA-1
+    call_patterns: ["sha1.New", "sha1.Sum"]
+    confidence: high
+
+  - id: go-sha256
+    algorithm: SHA-256
+    call_patterns: ["sha256.New", "sha256.Sum256", "sha256.New224"]
+    confidence: high
+
+  - id: go-sha512
+    algorithm: SHA-512
+    call_patterns: ["sha512.New", "sha512.Sum512", "sha512.New384"]
+    confidence: high
+
+  - id: go-aes
+    algorithm: AES
+    call_patterns: ["aes.NewCipher"]
+    confidence: high
+
+  - id: go-gcm
+    algorithm: AES-256-GCM
+    call_patterns: ["cipher.NewGCM", "cipher.NewGCMWithNonceSize"]
+    confidence: medium
+
+  - id: go-cbc
+    algorithm: AES-256-CBC
+    call_patterns: ["cipher.NewCBCEncrypter", "cipher.NewCBCDecrypter"]
+    confidence: medium
+
+  - id: go-des
+    algorithm: DES
+    call_patterns: ["des.NewCipher"]
+    confidence: high
+
+  - id: go-3des
+    algorithm: 3DES
+    call_patterns: ["des.NewTripleDESCipher"]
+    confidence: high
+
+  - id: go-rc4
+    algorithm: RC4
+    call_patterns: ["rc4.NewCipher"]
+    confidence: high
+
+  - id: go-chacha20poly1305
+    algorithm: CHACHA20-POLY1305
+    call_patterns: ["chacha20poly1305.New", "chacha20poly1305.NewX"]
+    confidence: high
+
+  - id: go-rsa-keygen
+    algorithm: RSA
+    call_patterns: ["rsa.GenerateKey"]
+    key_size_pos: 1
+    confidence: high
+
+  - id: go-ecdsa
+    algorithm: ECDSA-P256
+    call_patterns: ["ecdsa.GenerateKey", "ecdsa.SignASN1", "ecdsa.VerifyASN1"]
+    confidence: high
+
+  - id: go-ed25519
+    algorithm: ED25519
+    call_patterns: ["ed25519.GenerateKey", "ed25519.Sign", "ed25519.Verify"]
+    confidence: high
+
+  - id: go-hmac
+    algorithm: HMAC
+    call_patterns: ["hmac.New"]
+    confidence: high
+
+  - id: go-pbkdf2
+    algorithm: PBKDF2
+    call_patterns: ["pbkdf2.Key"]
+    confidence: high
+
+  - id: go-argon2
+    algorithm: ARGON2ID
+    call_patterns: ["argon2.IDKey", "argon2.Key"]
+    confidence: high
+
+  - id: go-csprng
+    algorithm: CSPRNG
+    call_patterns: ["rand.Read"]
+    confidence: medium
+
+  - id: go-circl-mlkem
+    algorithm: ML-KEM-768
+    call_patterns: ["mlkem768.GenerateKeyPair", "kyber768.GenerateKeyPair", "mlkem1024.GenerateKeyPair"]
+    confidence: high

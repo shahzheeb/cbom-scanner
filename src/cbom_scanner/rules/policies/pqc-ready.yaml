@@ -1,0 +1,20 @@
+name: pqc-ready
+description: Post-quantum readiness policy failing on broken, weak, and quantum-vulnerable cryptography.
+rules:
+  - id: no-broken-crypto
+    description: Disallow broken cryptographic algorithms.
+    severity: fail
+    match:
+      risk_levels: ["broken"]
+
+  - id: no-weak-crypto
+    description: Disallow weak cryptographic algorithms.
+    severity: fail
+    match:
+      risk_levels: ["weak"]
+
+  - id: require-pqc-safe
+    description: Disallow quantum-vulnerable classical asymmetric cryptography (RSA, ECDSA, ECDH, Ed25519, X25519).
+    severity: fail
+    match:
+      risk_levels: ["quantum_vulnerable"]

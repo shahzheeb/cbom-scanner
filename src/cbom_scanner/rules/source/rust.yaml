@@ -1,0 +1,66 @@
+rules:
+  - id: rs-aes-gcm
+    algorithm: AES-256-GCM
+    call_patterns: ["Aes256Gcm::new", "Aes128Gcm::new", "AES_256_GCM", "AES_128_GCM"]
+    confidence: high
+
+  - id: rs-chacha20poly1305
+    algorithm: CHACHA20-POLY1305
+    call_patterns: ["ChaCha20Poly1305::new", "XChaCha20Poly1305::new", "CHACHA20_POLY1305"]
+    confidence: high
+
+  - id: rs-sha256
+    algorithm: SHA-256
+    call_patterns: ["Sha256::new", "Sha256::digest", "SHA256"]
+    confidence: high
+
+  - id: rs-sha512
+    algorithm: SHA-512
+    call_patterns: ["Sha512::new", "Sha512::digest", "SHA512"]
+    confidence: high
+
+  - id: rs-sha1
+    algorithm: SHA-1
+    call_patterns: ["Sha1::new", "Sha1::digest"]
+    confidence: high
+
+  - id: rs-md5
+    algorithm: MD5
+    call_patterns: ["Md5::new", "Md5::digest", "md5::compute"]
+    confidence: high
+
+  - id: rs-blake3
+    algorithm: BLAKE3
+    call_patterns: ["blake3::hash", "blake3::Hasher::new"]
+    confidence: high
+
+  - id: rs-rsa
+    algorithm: RSA
+    call_patterns: ["RsaPrivateKey::new", "RsaPublicKey::from"]
+    key_size_pos: 1
+    confidence: high
+
+  - id: rs-ed25519
+    algorithm: ED25519
+    call_patterns: ["SigningKey::generate", "Ed25519KeyPair::generate_pkcs8", "ED25519"]
+    confidence: high
+
+  - id: rs-x25519
+    algorithm: X25519
+    call_patterns: ["EphemeralSecret::random_from_rng", "StaticSecret::random_from_rng", "X25519"]
+    confidence: high
+
+  - id: rs-argon2
+    algorithm: ARGON2ID
+    call_patterns: ["Argon2::default", "Argon2::new"]
+    confidence: high
+
+  - id: rs-mlkem
+    algorithm: ML-KEM-768
+    call_patterns: ["MlKem768::generate", "MlKem1024::generate", "kyber768::keypair"]
+    confidence: high
+
+  - id: rs-mldsa
+    algorithm: ML-DSA-65
+    call_patterns: ["MlDsa65::key_gen", "dilithium3::keypair"]
+    confidence: high

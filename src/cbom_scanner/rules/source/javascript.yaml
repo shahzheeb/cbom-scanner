@@ -1,0 +1,62 @@
+rules:
+  - id: js-node-createhash
+    algorithm: DYNAMIC_FROM_ARG
+    call_patterns: ["crypto.createHash", "createHash"]
+    arg_index: 0
+    confidence: high
+
+  - id: js-node-createhmac
+    algorithm: HMAC
+    call_patterns: ["crypto.createHmac", "createHmac"]
+    arg_index: 0
+    prefix: "HMAC-"
+    confidence: high
+
+  - id: js-node-createcipheriv
+    algorithm: DYNAMIC_FROM_ARG
+    call_patterns: ["crypto.createCipheriv", "createCipheriv", "crypto.createDecipheriv", "createDecipheriv"]
+    arg_index: 0
+    confidence: high
+
+  - id: js-node-pbkdf2
+    algorithm: PBKDF2
+    call_patterns: ["crypto.pbkdf2", "crypto.pbkdf2Sync", "pbkdf2", "pbkdf2Sync"]
+    confidence: high
+
+  - id: js-node-scrypt
+    algorithm: SCRYPT
+    call_patterns: ["crypto.scrypt", "crypto.scryptSync", "scryptSync"]
+    confidence: high
+
+  - id: js-node-hkdf
+    algorithm: HKDF
+    call_patterns: ["crypto.hkdf", "crypto.hkdfSync"]
+    confidence: high
+
+  - id: js-node-generatekeypair
+    algorithm: DYNAMIC_FROM_ARG
+    call_patterns: ["crypto.generateKeyPair", "crypto.generateKeyPairSync"]
+    arg_index: 0
+    confidence: high
+
+  - id: js-webcrypto-digest
+    algorithm: DYNAMIC_FROM_ARG
+    call_patterns: ["subtle.digest", "crypto.subtle.digest"]
+    arg_index: 0
+    confidence: high
+
+  - id: js-webcrypto-encrypt
+    algorithm: DYNAMIC_FROM_ARG
+    call_patterns: ["subtle.encrypt", "crypto.subtle.encrypt", "subtle.decrypt", "crypto.subtle.decrypt"]
+    arg_index: 0
+    confidence: high
+
+  - id: js-node-randombytes
+    algorithm: CSPRNG
+    call_patterns: ["crypto.randomBytes", "crypto.getRandomValues", "crypto.randomUUID"]
+    confidence: high
+
+  - id: js-math-random
+    algorithm: PRNG-NON-CRYPTO
+    call_patterns: ["Math.random"]
+    confidence: medium

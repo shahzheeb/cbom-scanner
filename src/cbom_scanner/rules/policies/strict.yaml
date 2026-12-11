@@ -1,0 +1,26 @@
+name: strict
+description: Strict classical security policy failing on broken or weak algorithms and warning on quantum-vulnerable asymmetric algorithms.
+rules:
+  - id: no-broken-crypto
+    description: Disallow broken cryptographic algorithms.
+    severity: fail
+    match:
+      risk_levels: ["broken"]
+
+  - id: no-weak-crypto
+    description: Disallow weak cryptographic algorithms or modes.
+    severity: fail
+    match:
+      risk_levels: ["weak"]
+
+  - id: min-128-bit-security
+    description: Require at least 128-bit classical security for symmetric/hash primitives.
+    severity: warn
+    match:
+      min_classical_bits: 128
+
+  - id: warn-quantum-vulnerable
+    description: Flag quantum-vulnerable asymmetric algorithms for PQC migration planning.
+    severity: warn
+    match:
+      risk_levels: ["quantum_vulnerable"]

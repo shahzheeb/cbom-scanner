@@ -1,0 +1,156 @@
+rules:
+  - id: py-hashlib-md5
+    algorithm: MD5
+    call_patterns: ["hashlib.md5"]
+    confidence: high
+
+  - id: py-hashlib-sha1
+    algorithm: SHA-1
+    call_patterns: ["hashlib.sha1"]
+    confidence: high
+
+  - id: py-hashlib-sha256
+    algorithm: SHA-256
+    call_patterns: ["hashlib.sha256"]
+    confidence: high
+
+  - id: py-hashlib-sha384
+    algorithm: SHA-384
+    call_patterns: ["hashlib.sha384"]
+    confidence: high
+
+  - id: py-hashlib-sha512
+    algorithm: SHA-512
+    call_patterns: ["hashlib.sha512"]
+    confidence: high
+
+  - id: py-hashlib-sha3-256
+    algorithm: SHA3-256
+    call_patterns: ["hashlib.sha3_256"]
+    confidence: high
+
+  - id: py-hashlib-sha3-512
+    algorithm: SHA3-512
+    call_patterns: ["hashlib.sha3_512"]
+    confidence: high
+
+  - id: py-hashlib-blake2b
+    algorithm: BLAKE2B
+    call_patterns: ["hashlib.blake2b"]
+    confidence: high
+
+  - id: py-hashlib-blake2s
+    algorithm: BLAKE2S
+    call_patterns: ["hashlib.blake2s"]
+    confidence: high
+
+  - id: py-hashlib-new
+    algorithm: DYNAMIC_FROM_ARG
+    call_patterns: ["hashlib.new"]
+    arg_index: 0
+    arg_name: "name"
+    confidence: high
+
+  - id: py-hashlib-pbkdf2
+    algorithm: PBKDF2
+    call_patterns: ["hashlib.pbkdf2_hmac"]
+    confidence: high
+
+  - id: py-hashlib-scrypt
+    algorithm: SCRYPT
+    call_patterns: ["hashlib.scrypt"]
+    confidence: high
+
+  - id: py-hmac-new
+    algorithm: HMAC
+    call_patterns: ["hmac.new", "hmac.digest"]
+    confidence: high
+
+  - id: py-cryptography-rsa-keygen
+    algorithm: RSA
+    call_patterns: ["rsa.generate_private_key", "RSA.generate"]
+    key_size_arg: "key_size"
+    key_size_pos: 1
+    confidence: high
+
+  - id: py-cryptography-ec-keygen
+    algorithm: ECDSA-P256
+    call_patterns: ["ec.generate_private_key", "ECC.generate"]
+    confidence: high
+
+  - id: py-cryptography-ed25519
+    algorithm: ED25519
+    call_patterns: ["Ed25519PrivateKey.generate", "ed25519.Ed25519PrivateKey.generate"]
+    confidence: high
+
+  - id: py-cryptography-x25519
+    algorithm: X25519
+    call_patterns: ["X25519PrivateKey.generate", "x25519.X25519PrivateKey.generate"]
+    confidence: high
+
+  - id: py-cryptography-aesgcm
+    algorithm: AES-256-GCM
+    call_patterns: ["AESGCM"]
+    confidence: high
+
+  - id: py-cryptography-chacha
+    algorithm: CHACHA20-POLY1305
+    call_patterns: ["ChaCha20Poly1305"]
+    confidence: high
+
+  - id: py-cryptography-cipher-aes
+    algorithm: AES
+    call_patterns: ["algorithms.AES", "AES.new"]
+    confidence: high
+
+  - id: py-cryptography-cipher-3des
+    algorithm: 3DES
+    call_patterns: ["algorithms.TripleDES", "DES3.new"]
+    confidence: high
+
+  - id: py-cryptography-cipher-des
+    algorithm: DES
+    call_patterns: ["DES.new"]
+    confidence: high
+
+  - id: py-cryptography-cipher-rc4
+    algorithm: RC4
+    call_patterns: ["algorithms.ARC4", "ARC4.new"]
+    confidence: high
+
+  - id: py-cryptography-blowfish
+    algorithm: BLOWFISH
+    call_patterns: ["algorithms.Blowfish", "Blowfish.new"]
+    confidence: high
+
+  - id: py-cryptography-hkdf
+    algorithm: HKDF
+    call_patterns: ["HKDF"]
+    confidence: high
+
+  - id: py-cryptography-pbkdf2
+    algorithm: PBKDF2
+    call_patterns: ["PBKDF2HMAC"]
+    confidence: high
+
+  - id: py-csprng
+    algorithm: CSPRNG
+    call_patterns: ["os.urandom", "secrets.token_bytes", "secrets.token_hex", "secrets.token_urlsafe"]
+    confidence: high
+
+  - id: py-insecure-random
+    algorithm: PRNG-NON-CRYPTO
+    call_patterns: ["random.randint", "random.random", "random.choice", "random.randbytes"]
+    confidence: medium
+
+  - id: py-oqs-kem
+    algorithm: ML-KEM-768
+    call_patterns: ["oqs.KeyEncapsulation", "KeyEncapsulation"]
+    arg_index: 0
+    confidence: high
+
+  - id: py-oqs-sig
+    algorithm: ML-DSA-65
+    call_patterns: ["oqs.Signature", "Signature"]
+    arg_index: 0
+    confidence: high

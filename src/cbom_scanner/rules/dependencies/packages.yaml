@@ -1,0 +1,128 @@
+packages:
+  python:
+    cryptography:
+      algorithms: ["AES-256-GCM", "RSA", "ECDSA-P256", "SHA-256"]
+      confidence: medium
+    pycryptodome:
+      algorithms: ["AES", "RSA", "SHA-256"]
+      confidence: medium
+    pycryptodomex:
+      algorithms: ["AES", "RSA", "SHA-256"]
+      confidence: medium
+    pynacl:
+      algorithms: ["X25519", "ED25519", "CHACHA20-POLY1305"]
+      confidence: medium
+    bcrypt:
+      algorithms: ["BCRYPT"]
+      confidence: high
+    argon2-cffi:
+      algorithms: ["ARGON2ID"]
+      confidence: high
+    pyjwt:
+      algorithms: ["HMAC-SHA256", "RSA", "ECDSA-P256"]
+      confidence: low
+    paramiko:
+      algorithms: ["ED25519", "RSA", "AES-256-CTR"]
+      confidence: medium
+    liboqs-python:
+      algorithms: ["ML-KEM-768", "ML-DSA-65"]
+      confidence: medium
+    pqcrypto:
+      algorithms: ["ML-KEM-768", "ML-DSA-65"]
+      confidence: medium
+
+  javascript:
+    crypto-js:
+      algorithms: ["AES", "MD5", "SHA-256", "HMAC-SHA256"]
+      confidence: medium
+    node-forge:
+      algorithms: ["RSA", "AES", "SHA-256"]
+      confidence: medium
+    bcryptjs:
+      algorithms: ["BCRYPT"]
+      confidence: high
+    bcrypt:
+      algorithms: ["BCRYPT"]
+      confidence: high
+    argon2:
+      algorithms: ["ARGON2ID"]
+      confidence: high
+    jose:
+      algorithms: ["ECDSA-P256", "RSA", "AES-256-GCM"]
+      confidence: medium
+    jsonwebtoken:
+      algorithms: ["HMAC-SHA256", "RSA"]
+      confidence: medium
+    tweetnacl:
+      algorithms: ["X25519", "ED25519"]
+      confidence: high
+    libsodium-wrappers:
+      algorithms: ["X25519", "ED25519", "CHACHA20-POLY1305"]
+      confidence: medium
+    "@noble/hashes":
+      algorithms: ["SHA-256", "SHA3-256", "BLAKE3"]
+      confidence: medium
+    "@noble/ciphers":
+      algorithms: ["AES-256-GCM", "CHACHA20-POLY1305"]
+      confidence: medium
+    "@noble/curves":
+      algorithms: ["ED25519", "X25519", "ECDSA-P256"]
+      confidence: medium
+
+  go:
+    "golang.org/x/crypto":
+      algorithms: ["CHACHA20-POLY1305", "ARGON2ID", "ED25519", "X25519"]
+      confidence: medium
+    "github.com/cloudflare/circl":
+      algorithms: ["ML-KEM-768", "ML-DSA-65", "X25519"]
+      confidence: medium
+    "github.com/golang-jwt/jwt":
+      algorithms: ["HMAC-SHA256", "RSA", "ECDSA-P256"]
+      confidence: low
+
+  rust:
+    ring:
+      algorithms: ["AES-256-GCM", "CHACHA20-POLY1305", "SHA-256", "ED25519", "X25519"]
+      confidence: medium
+    rustls:
+      algorithms: ["TLS-1.3", "TLS-1.2", "AES-256-GCM", "CHACHA20-POLY1305"]
+      confidence: medium
+    aes-gcm:
+      algorithms: ["AES-256-GCM"]
+      confidence: high
+    chacha20poly1305:
+      algorithms: ["CHACHA20-POLY1305"]
+      confidence: high
+    sha2:
+      algorithms: ["SHA-256", "SHA-512"]
+      confidence: high
+    sha1:
+      algorithms: ["SHA-1"]
+      confidence: high
+    md-5:
+      algorithms: ["MD5"]
+      confidence: high
+    blake3:
+      algorithms: ["BLAKE3"]
+      confidence: high
+    rsa:
+      algorithms: ["RSA"]
+      confidence: high
+    ed25519-dalek:
+      algorithms: ["ED25519"]
+      confidence: high
+    x25519-dalek:
+      algorithms: ["X25519"]
+      confidence: high
+    argon2:
+      algorithms: ["ARGON2ID"]
+      confidence: high
+    ml-kem:
+      algorithms: ["ML-KEM-768"]
+      confidence: high
+    pqcrypto-kyber:
+      algorithms: ["ML-KEM-768"]
+      confidence: high
+    pqcrypto-dilithium:
+      algorithms: ["ML-DSA-65"]
+      confidence: high

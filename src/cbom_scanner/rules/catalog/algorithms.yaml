@@ -1,0 +1,691 @@
+algorithms:
+  # --- Broken / Deprecated Symmetric & Hash ---
+  MD5:
+    name: MD5
+    primitive: hash
+    parameter_set: "128"
+    oid: "1.2.840.113549.2.5"
+    crypto_functions: ["digest"]
+    classical_security_level: 0
+    nist_quantum_security_level: 0
+    risk_level: broken
+    risk_tags: ["broken", "collision-vulnerable", "cwe-328"]
+    recommendation: "Replace MD5 with SHA-256, SHA-3-256, or BLAKE3."
+
+  MD4:
+    name: MD4
+    primitive: hash
+    parameter_set: "128"
+    oid: "1.2.840.113549.2.4"
+    crypto_functions: ["digest"]
+    classical_security_level: 0
+    nist_quantum_security_level: 0
+    risk_level: broken
+    risk_tags: ["broken", "cwe-328"]
+    recommendation: "Replace MD4 with SHA-256 or SHA-3-256."
+
+  SHA-1:
+    name: SHA-1
+    aliases: ["SHA1", "sha1"]
+    primitive: hash
+    parameter_set: "160"
+    oid: "1.3.14.3.2.26"
+    crypto_functions: ["digest"]
+    classical_security_level: 0
+    nist_quantum_security_level: 0
+    risk_level: broken
+    risk_tags: ["broken", "collision-vulnerable", "cwe-328"]
+    recommendation: "Replace SHA-1 with SHA-256 or SHA-3-256."
+
+  DES:
+    name: DES
+    primitive: block-cipher
+    parameter_set: "56"
+    oid: "1.3.14.3.2.7"
+    crypto_functions: ["encrypt", "decrypt"]
+    classical_security_level: 56
+    nist_quantum_security_level: 0
+    risk_level: broken
+    risk_tags: ["broken", "short-key", "cwe-327"]
+    recommendation: "Replace DES with AES-256-GCM or ChaCha20-Poly1305."
+
+  3DES:
+    name: 3DES
+    aliases: ["DES3", "DES-EDE3", "TDES", "TripleDES"]
+    primitive: block-cipher
+    parameter_set: "112"
+    oid: "1.2.840.113549.3.7"
+    crypto_functions: ["encrypt", "decrypt"]
+    classical_security_level: 112
+    nist_quantum_security_level: 0
+    risk_level: broken
+    risk_tags: ["broken", "sweet32", "deprecated", "cwe-327"]
+    recommendation: "Replace 3DES with AES-256-GCM or ChaCha20-Poly1305."
+
+  RC4:
+    name: RC4
+    aliases: ["ARC4", "ARCFOUR"]
+    primitive: stream-cipher
+    oid: "1.2.840.113549.3.4"
+    crypto_functions: ["encrypt", "decrypt"]
+    classical_security_level: 0
+    nist_quantum_security_level: 0
+    risk_level: broken
+    risk_tags: ["broken", "stream-bias", "cwe-327"]
+    recommendation: "Replace RC4 with AES-256-GCM or ChaCha20-Poly1305."
+
+  RC2:
+    name: RC2
+    primitive: block-cipher
+    oid: "1.2.840.113549.3.2"
+    crypto_functions: ["encrypt", "decrypt"]
+    classical_security_level: 40
+    nist_quantum_security_level: 0
+    risk_level: broken
+    risk_tags: ["broken", "cwe-327"]
+    recommendation: "Replace RC2 with AES-256-GCM."
+
+  BLOWFISH:
+    name: Blowfish
+    primitive: block-cipher
+    crypto_functions: ["encrypt", "decrypt"]
+    classical_security_level: 64
+    nist_quantum_security_level: 0
+    risk_level: weak
+    risk_tags: ["weak", "64-bit-block", "sweet32"]
+    recommendation: "Replace Blowfish with AES-256-GCM or ChaCha20-Poly1305."
+
+  PRNG-NON-CRYPTO:
+    name: Non-Cryptographic PRNG
+    primitive: drbg
+    crypto_functions: ["generate"]
+    classical_security_level: 0
+    nist_quantum_security_level: 0
+    risk_level: broken
+    risk_tags: ["broken", "predictable-rng", "cwe-338"]
+    recommendation: "Use a CSPRNG (secrets, os.urandom, crypto.randomBytes, crypto/rand)."
+
+  # --- Modern Symmetric Ciphers & AEAD ---
+  AES-128-ECB:
+    name: AES-128-ECB
+    primitive: block-cipher
+    parameter_set: "128"
+    mode: ecb
+    oid: "2.16.840.1.101.3.4.1.1"
+    crypto_functions: ["encrypt", "decrypt"]
+    classical_security_level: 128
+    nist_quantum_security_level: 1
+    risk_level: broken
+    risk_tags: ["broken", "ecb-mode", "cwe-327"]
+    recommendation: "Avoid ECB mode; use AES-256-GCM or AES-128-GCM."
+
+  AES-256-ECB:
+    name: AES-256-ECB
+    primitive: block-cipher
+    parameter_set: "256"
+    mode: ecb
+    oid: "2.16.840.1.101.3.4.1.41"
+    crypto_functions: ["encrypt", "decrypt"]
+    classical_security_level: 128
+    nist_quantum_security_level: 1
+    risk_level: broken
+    risk_tags: ["broken", "ecb-mode", "cwe-327"]
+    recommendation: "Avoid ECB mode; use AES-256-GCM."
+
+  AES-128-CBC:
+    name: AES-128-CBC
+    primitive: block-cipher
+    parameter_set: "128"
+    mode: cbc
+    oid: "2.16.840.1.101.3.4.1.2"
+    crypto_functions: ["encrypt", "decrypt"]
+    classical_security_level: 128
+    nist_quantum_security_level: 1
+    risk_level: weak
+    risk_tags: ["weak", "unauthenticated-cbc", "padding-oracle-risk"]
+    recommendation: "Prefer authenticated encryption (AES-256-GCM or ChaCha20-Poly1305)."
+
+  AES-256-CBC:
+    name: AES-256-CBC
+    primitive: block-cipher
+    parameter_set: "256"
+    mode: cbc
+    oid: "2.16.840.1.101.3.4.1.42"
+    crypto_functions: ["encrypt", "decrypt"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: weak
+    risk_tags: ["weak", "unauthenticated-cbc"]
+    recommendation: "Prefer authenticated encryption (AES-256-GCM or ChaCha20-Poly1305)."
+
+  AES-128-GCM:
+    name: AES-128-GCM
+    primitive: ae
+    parameter_set: "128"
+    mode: gcm
+    oid: "2.16.840.1.101.3.4.1.6"
+    crypto_functions: ["encrypt", "decrypt", "tag"]
+    classical_security_level: 128
+    nist_quantum_security_level: 1
+    risk_level: quantum_safe
+    risk_tags: ["aead", "grover-64bit"]
+    recommendation: "Consider AES-256-GCM for 128-bit post-quantum symmetric margin."
+
+  AES-192-GCM:
+    name: AES-192-GCM
+    primitive: ae
+    parameter_set: "192"
+    mode: gcm
+    oid: "2.16.840.1.101.3.4.1.26"
+    crypto_functions: ["encrypt", "decrypt", "tag"]
+    classical_security_level: 192
+    nist_quantum_security_level: 3
+    risk_level: quantum_safe
+    risk_tags: ["aead"]
+
+  AES-256-GCM:
+    name: AES-256-GCM
+    primitive: ae
+    parameter_set: "256"
+    mode: gcm
+    oid: "2.16.840.1.101.3.4.1.46"
+    crypto_functions: ["encrypt", "decrypt", "tag"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: quantum_safe
+    risk_tags: ["aead", "pqc-symmetric-recommended"]
+
+  AES-256-CTR:
+    name: AES-256-CTR
+    primitive: block-cipher
+    parameter_set: "256"
+    mode: ctr
+    crypto_functions: ["encrypt", "decrypt"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: quantum_safe
+    risk_tags: ["ctr-mode"]
+
+  AES:
+    name: AES
+    primitive: block-cipher
+    crypto_functions: ["encrypt", "decrypt"]
+    classical_security_level: 128
+    nist_quantum_security_level: 1
+    risk_level: quantum_safe
+    risk_tags: ["parameter-unspecified"]
+
+  CHACHA20-POLY1305:
+    name: ChaCha20-Poly1305
+    primitive: ae
+    parameter_set: "256"
+    crypto_functions: ["encrypt", "decrypt", "tag"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: quantum_safe
+    risk_tags: ["aead", "pqc-symmetric-recommended"]
+
+  CHACHA20:
+    name: ChaCha20
+    primitive: stream-cipher
+    parameter_set: "256"
+    crypto_functions: ["encrypt", "decrypt"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: quantum_safe
+    risk_tags: ["stream-cipher"]
+
+  # --- Modern Hashes, MACs, KDFs ---
+  SHA-224:
+    name: SHA-224
+    primitive: hash
+    parameter_set: "224"
+    oid: "2.16.840.1.101.3.4.2.4"
+    crypto_functions: ["digest"]
+    classical_security_level: 112
+    nist_quantum_security_level: 1
+    risk_level: quantum_safe
+
+  SHA-256:
+    name: SHA-256
+    aliases: ["SHA256", "sha256"]
+    primitive: hash
+    parameter_set: "256"
+    oid: "2.16.840.1.101.3.4.2.1"
+    crypto_functions: ["digest"]
+    classical_security_level: 128
+    nist_quantum_security_level: 2
+    risk_level: quantum_safe
+    risk_tags: ["pqc-hash-recommended"]
+
+  SHA-384:
+    name: SHA-384
+    aliases: ["SHA384", "sha384"]
+    primitive: hash
+    parameter_set: "384"
+    oid: "2.16.840.1.101.3.4.2.2"
+    crypto_functions: ["digest"]
+    classical_security_level: 192
+    nist_quantum_security_level: 3
+    risk_level: quantum_safe
+
+  SHA-512:
+    name: SHA-512
+    aliases: ["SHA512", "sha512"]
+    primitive: hash
+    parameter_set: "512"
+    oid: "2.16.840.1.101.3.4.2.3"
+    crypto_functions: ["digest"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: quantum_safe
+
+  SHA3-256:
+    name: SHA3-256
+    primitive: hash
+    parameter_set: "256"
+    oid: "2.16.840.1.101.3.4.2.8"
+    crypto_functions: ["digest"]
+    classical_security_level: 128
+    nist_quantum_security_level: 2
+    risk_level: quantum_safe
+
+  SHA3-512:
+    name: SHA3-512
+    primitive: hash
+    parameter_set: "512"
+    oid: "2.16.840.1.101.3.4.2.10"
+    crypto_functions: ["digest"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: quantum_safe
+
+  BLAKE2B:
+    name: BLAKE2b
+    primitive: hash
+    parameter_set: "512"
+    oid: "1.3.6.1.4.1.1722.12.2.1"
+    crypto_functions: ["digest"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: quantum_safe
+
+  BLAKE2S:
+    name: BLAKE2s
+    primitive: hash
+    parameter_set: "256"
+    oid: "1.3.6.1.4.1.1722.12.2.2"
+    crypto_functions: ["digest"]
+    classical_security_level: 128
+    nist_quantum_security_level: 2
+    risk_level: quantum_safe
+
+  BLAKE3:
+    name: BLAKE3
+    primitive: hash
+    parameter_set: "256"
+    crypto_functions: ["digest"]
+    classical_security_level: 128
+    nist_quantum_security_level: 2
+    risk_level: quantum_safe
+
+  HMAC-SHA256:
+    name: HMAC-SHA256
+    primitive: mac
+    parameter_set: "256"
+    oid: "1.2.840.113549.2.9"
+    crypto_functions: ["tag", "verify"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: quantum_safe
+
+  HMAC-SHA1:
+    name: HMAC-SHA1
+    primitive: mac
+    parameter_set: "160"
+    oid: "1.2.840.113549.2.7"
+    crypto_functions: ["tag", "verify"]
+    classical_security_level: 160
+    nist_quantum_security_level: 1
+    risk_level: weak
+    risk_tags: ["legacy-sha1"]
+    recommendation: "Migrate HMAC-SHA1 to HMAC-SHA256."
+
+  HMAC:
+    name: HMAC
+    primitive: mac
+    crypto_functions: ["tag", "verify"]
+    classical_security_level: 128
+    nist_quantum_security_level: 1
+    risk_level: quantum_safe
+
+  PBKDF2:
+    name: PBKDF2
+    primitive: kdf
+    oid: "1.2.840.113549.1.5.12"
+    crypto_functions: ["keyderive"]
+    classical_security_level: 128
+    nist_quantum_security_level: 1
+    risk_level: quantum_safe
+    recommendation: "Ensure high iteration count (>=600,000 for HMAC-SHA256) or use Argon2id."
+
+  SCRYPT:
+    name: scrypt
+    primitive: kdf
+    oid: "1.3.6.1.4.1.11591.4.11"
+    crypto_functions: ["keyderive"]
+    classical_security_level: 128
+    nist_quantum_security_level: 1
+    risk_level: quantum_safe
+
+  ARGON2ID:
+    name: Argon2id
+    aliases: ["ARGON2"]
+    primitive: kdf
+    crypto_functions: ["keyderive"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: quantum_safe
+
+  BCRYPT:
+    name: bcrypt
+    primitive: kdf
+    crypto_functions: ["keyderive"]
+    classical_security_level: 128
+    nist_quantum_security_level: 1
+    risk_level: quantum_safe
+
+  HKDF:
+    name: HKDF
+    primitive: kdf
+    crypto_functions: ["keyderive"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: quantum_safe
+
+  CSPRNG:
+    name: CSPRNG
+    primitive: drbg
+    crypto_functions: ["generate"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: quantum_safe
+
+  # --- Asymmetric / Quantum-Vulnerable (Shor's Algorithm) ---
+  RSA-1024:
+    name: RSA-1024
+    primitive: pke
+    parameter_set: "1024"
+    oid: "1.2.840.113549.1.1.1"
+    crypto_functions: ["keygen", "encrypt", "decrypt", "sign", "verify"]
+    classical_security_level: 80
+    nist_quantum_security_level: 0
+    risk_level: broken
+    risk_tags: ["broken", "insufficient-key-size", "quantum-vulnerable"]
+    recommendation: "Upgrade immediately to >=RSA-3072 or ML-KEM / ML-DSA."
+
+  RSA-2048:
+    name: RSA-2048
+    primitive: pke
+    parameter_set: "2048"
+    oid: "1.2.840.113549.1.1.1"
+    crypto_functions: ["keygen", "encrypt", "decrypt", "sign", "verify"]
+    classical_security_level: 112
+    nist_quantum_security_level: 0
+    risk_level: quantum_vulnerable
+    risk_tags: ["quantum-vulnerable", "shor-vulnerable"]
+    recommendation: "Plan migration to ML-KEM-768 (KEM) / ML-DSA-65 (signatures)."
+
+  RSA-3072:
+    name: RSA-3072
+    primitive: pke
+    parameter_set: "3072"
+    oid: "1.2.840.113549.1.1.1"
+    crypto_functions: ["keygen", "encrypt", "decrypt", "sign", "verify"]
+    classical_security_level: 128
+    nist_quantum_security_level: 0
+    risk_level: quantum_vulnerable
+    risk_tags: ["quantum-vulnerable", "shor-vulnerable"]
+    recommendation: "Plan migration to ML-KEM-768 / ML-DSA-65."
+
+  RSA-4096:
+    name: RSA-4096
+    primitive: pke
+    parameter_set: "4096"
+    oid: "1.2.840.113549.1.1.1"
+    crypto_functions: ["keygen", "encrypt", "decrypt", "sign", "verify"]
+    classical_security_level: 152
+    nist_quantum_security_level: 0
+    risk_level: quantum_vulnerable
+    risk_tags: ["quantum-vulnerable", "shor-vulnerable"]
+    recommendation: "Plan migration to ML-KEM-1024 / ML-DSA-87."
+
+  RSA:
+    name: RSA
+    primitive: pke
+    oid: "1.2.840.113549.1.1.1"
+    crypto_functions: ["keygen", "encrypt", "decrypt", "sign", "verify"]
+    classical_security_level: 112
+    nist_quantum_security_level: 0
+    risk_level: quantum_vulnerable
+    risk_tags: ["quantum-vulnerable", "shor-vulnerable", "key-size-unspecified"]
+    recommendation: "Verify RSA key size >=2048 and plan migration to ML-KEM / ML-DSA."
+
+  DSA:
+    name: DSA
+    primitive: signature
+    oid: "1.2.840.10040.4.1"
+    crypto_functions: ["sign", "verify"]
+    classical_security_level: 80
+    nist_quantum_security_level: 0
+    risk_level: weak
+    risk_tags: ["weak", "deprecated", "quantum-vulnerable"]
+    recommendation: "Replace DSA with Ed25519 or ML-DSA."
+
+  ECDSA-P256:
+    name: ECDSA-P256
+    aliases: ["ECDSA", "SECP256R1"]
+    primitive: signature
+    parameter_set: "256"
+    curve: "secp256r1"
+    oid: "1.2.840.10045.3.1.7"
+    crypto_functions: ["keygen", "sign", "verify"]
+    classical_security_level: 128
+    nist_quantum_security_level: 0
+    risk_level: quantum_vulnerable
+    risk_tags: ["quantum-vulnerable", "shor-vulnerable"]
+    recommendation: "Plan migration to ML-DSA-44 / ML-DSA-65 (or hybrid)."
+
+  ECDSA-P384:
+    name: ECDSA-P384
+    primitive: signature
+    parameter_set: "384"
+    curve: "secp384r1"
+    oid: "1.3.132.0.34"
+    crypto_functions: ["keygen", "sign", "verify"]
+    classical_security_level: 192
+    nist_quantum_security_level: 0
+    risk_level: quantum_vulnerable
+    risk_tags: ["quantum-vulnerable", "shor-vulnerable"]
+    recommendation: "Plan migration to ML-DSA-65 / ML-DSA-87."
+
+  ECDSA-P521:
+    name: ECDSA-P521
+    primitive: signature
+    parameter_set: "521"
+    curve: "secp521r1"
+    oid: "1.3.132.0.35"
+    crypto_functions: ["keygen", "sign", "verify"]
+    classical_security_level: 256
+    nist_quantum_security_level: 0
+    risk_level: quantum_vulnerable
+    risk_tags: ["quantum-vulnerable", "shor-vulnerable"]
+
+  ECDH:
+    name: ECDH
+    primitive: key-agree
+    oid: "1.2.840.10045.2.1"
+    crypto_functions: ["keyderive"]
+    classical_security_level: 128
+    nist_quantum_security_level: 0
+    risk_level: quantum_vulnerable
+    risk_tags: ["quantum-vulnerable", "shor-vulnerable"]
+    recommendation: "Migrate key exchange to X25519+ML-KEM-768 hybrid or ML-KEM-768."
+
+  X25519:
+    name: X25519
+    primitive: key-agree
+    parameter_set: "255"
+    curve: "Curve25519"
+    oid: "1.3.101.110"
+    crypto_functions: ["keyderive"]
+    classical_security_level: 128
+    nist_quantum_security_level: 0
+    risk_level: quantum_vulnerable
+    risk_tags: ["quantum-vulnerable", "shor-vulnerable"]
+    recommendation: "Pair with ML-KEM-768 (X25519MLKEM768 hybrid) for quantum resistance."
+
+  ED25519:
+    name: Ed25519
+    primitive: signature
+    parameter_set: "255"
+    curve: "Ed25519"
+    oid: "1.3.101.112"
+    crypto_functions: ["keygen", "sign", "verify"]
+    classical_security_level: 128
+    nist_quantum_security_level: 0
+    risk_level: quantum_vulnerable
+    risk_tags: ["quantum-vulnerable", "shor-vulnerable"]
+    recommendation: "Plan migration to ML-DSA-44 / ML-DSA-65."
+
+  DH:
+    name: Diffie-Hellman
+    primitive: key-agree
+    oid: "1.2.840.113549.1.3.1"
+    crypto_functions: ["keyderive"]
+    classical_security_level: 112
+    nist_quantum_security_level: 0
+    risk_level: quantum_vulnerable
+    risk_tags: ["quantum-vulnerable", "shor-vulnerable"]
+
+  # --- Post-Quantum Cryptography (NIST FIPS 203 / 204 / 205) ---
+  ML-KEM-512:
+    name: ML-KEM-512
+    aliases: ["KYBER-512", "KYBER512"]
+    primitive: kem
+    parameter_set: "512"
+    oid: "2.16.840.1.101.3.4.4.1"
+    crypto_functions: ["keygen", "encapsulate", "decapsulate"]
+    classical_security_level: 128
+    nist_quantum_security_level: 1
+    risk_level: quantum_safe
+    risk_tags: ["pqc", "fips-203"]
+
+  ML-KEM-768:
+    name: ML-KEM-768
+    aliases: ["KYBER-768", "KYBER768", "ML-KEM"]
+    primitive: kem
+    parameter_set: "768"
+    oid: "2.16.840.1.101.3.4.4.2"
+    crypto_functions: ["keygen", "encapsulate", "decapsulate"]
+    classical_security_level: 192
+    nist_quantum_security_level: 3
+    risk_level: quantum_safe
+    risk_tags: ["pqc", "fips-203"]
+
+  ML-KEM-1024:
+    name: ML-KEM-1024
+    aliases: ["KYBER-1024", "KYBER1024"]
+    primitive: kem
+    parameter_set: "1024"
+    oid: "2.16.840.1.101.3.4.4.3"
+    crypto_functions: ["keygen", "encapsulate", "decapsulate"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: quantum_safe
+    risk_tags: ["pqc", "fips-203"]
+
+  ML-DSA-44:
+    name: ML-DSA-44
+    aliases: ["DILITHIUM2"]
+    primitive: signature
+    parameter_set: "44"
+    oid: "2.16.840.1.101.3.4.3.17"
+    crypto_functions: ["keygen", "sign", "verify"]
+    classical_security_level: 128
+    nist_quantum_security_level: 2
+    risk_level: quantum_safe
+    risk_tags: ["pqc", "fips-204"]
+
+  ML-DSA-65:
+    name: ML-DSA-65
+    aliases: ["DILITHIUM3", "ML-DSA"]
+    primitive: signature
+    parameter_set: "65"
+    oid: "2.16.840.1.101.3.4.3.18"
+    crypto_functions: ["keygen", "sign", "verify"]
+    classical_security_level: 192
+    nist_quantum_security_level: 3
+    risk_level: quantum_safe
+    risk_tags: ["pqc", "fips-204"]
+
+  ML-DSA-87:
+    name: ML-DSA-87
+    aliases: ["DILITHIUM5"]
+    primitive: signature
+    parameter_set: "87"
+    oid: "2.16.840.1.101.3.4.3.19"
+    crypto_functions: ["keygen", "sign", "verify"]
+    classical_security_level: 256
+    nist_quantum_security_level: 5
+    risk_level: quantum_safe
+    risk_tags: ["pqc", "fips-204"]
+
+  SLH-DSA-SHA2-128S:
+    name: SLH-DSA-SHA2-128s
+    aliases: ["SPHINCS+", "SLH-DSA"]
+    primitive: signature
+    parameter_set: "128s"
+    oid: "2.16.840.1.101.3.4.3.20"
+    crypto_functions: ["keygen", "sign", "verify"]
+    classical_security_level: 128
+    nist_quantum_security_level: 1
+    risk_level: quantum_safe
+    risk_tags: ["pqc", "fips-205"]
+
+  # --- Protocols ---
+  TLS-1.0:
+    name: TLS 1.0
+    asset_type: protocol
+    classical_security_level: 80
+    nist_quantum_security_level: 0
+    risk_level: broken
+    risk_tags: ["broken", "deprecated-protocol"]
+    recommendation: "Disable TLS 1.0 and require TLS 1.2 or TLS 1.3."
+
+  TLS-1.1:
+    name: TLS 1.1
+    asset_type: protocol
+    classical_security_level: 80
+    nist_quantum_security_level: 0
+    risk_level: broken
+    risk_tags: ["broken", "deprecated-protocol"]
+    recommendation: "Disable TLS 1.1 and require TLS 1.2 or TLS 1.3."
+
+  TLS-1.2:
+    name: TLS 1.2
+    asset_type: protocol
+    classical_security_level: 128
+    nist_quantum_security_level: 0
+    risk_level: quantum_vulnerable
+    risk_tags: ["protocol", "classical-key-exchange"]
+    recommendation: "Prefer TLS 1.3 with hybrid PQC key exchange (X25519MLKEM768)."
+
+  TLS-1.3:
+    name: TLS 1.3
+    asset_type: protocol
+    classical_security_level: 128
+    nist_quantum_security_level: 0
+    risk_level: quantum_vulnerable
+    risk_tags: ["protocol", "modern-tls"]
+    recommendation: "Enable hybrid PQC key exchange (e.g., X25519MLKEM768) for full quantum safety."

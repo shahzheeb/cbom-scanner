@@ -1,0 +1,14 @@
+name: baseline
+description: Default baseline policy failing on broken/deprecated cryptography and warning on weak algorithms.
+rules:
+  - id: no-broken-crypto
+    description: Disallow cryptographically broken algorithms (MD5, SHA-1, DES, 3DES, RC4, ECB, RSA-1024, non-crypto PRNG).
+    severity: fail
+    match:
+      risk_levels: ["broken"]
+
+  - id: warn-weak-crypto
+    description: Warn on weak or legacy cryptographic configurations (e.g. unauthenticated CBC, DSA).
+    severity: warn
+    match:
+      risk_levels: ["weak"]

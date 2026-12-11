@@ -1,0 +1,179 @@
+libraries:
+  - match: "libcrypto"
+    algorithms: ["AES-256-GCM", "SHA-256", "RSA", "ECDSA-P256"]
+    confidence: medium
+  - match: "libssl"
+    algorithms: ["TLS-1.3", "TLS-1.2"]
+    confidence: medium
+  - match: "libsodium"
+    algorithms: ["CHACHA20-POLY1305", "ED25519", "X25519"]
+    confidence: medium
+  - match: "libmbedcrypto"
+    algorithms: ["AES-256-GCM", "SHA-256", "RSA", "ECDSA-P256"]
+    confidence: medium
+  - match: "liboqs"
+    algorithms: ["ML-KEM-768", "ML-DSA-65"]
+    confidence: medium
+  - match: "bcrypt.dll"
+    algorithms: ["AES-256-GCM", "SHA-256", "RSA"]
+    confidence: medium
+  - match: "Security.framework"
+    algorithms: ["AES-256-GCM", "SHA-256", "ECDSA-P256", "TLS-1.3"]
+    confidence: low
+
+symbols:
+  - pattern: "EVP_aes_256_gcm"
+    algorithm: AES-256-GCM
+    confidence: high
+  - pattern: "EVP_aes_128_gcm"
+    algorithm: AES-128-GCM
+    confidence: high
+  - pattern: "EVP_aes_256_cbc"
+    algorithm: AES-256-CBC
+    confidence: high
+  - pattern: "EVP_aes_128_ecb"
+    algorithm: AES-128-ECB
+    confidence: high
+  - pattern: "EVP_chacha20_poly1305"
+    algorithm: CHACHA20-POLY1305
+    confidence: high
+  - pattern: "EVP_md5"
+    algorithm: MD5
+    confidence: high
+  - pattern: "MD5_Init"
+    algorithm: MD5
+    confidence: high
+  - pattern: "CC_MD5"
+    algorithm: MD5
+    confidence: high
+  - pattern: "EVP_sha1"
+    algorithm: SHA-1
+    confidence: high
+  - pattern: "SHA1_Init"
+    algorithm: SHA-1
+    confidence: high
+  - pattern: "CC_SHA1"
+    algorithm: SHA-1
+    confidence: high
+  - pattern: "EVP_sha256"
+    algorithm: SHA-256
+    confidence: high
+  - pattern: "SHA256_Init"
+    algorithm: SHA-256
+    confidence: high
+  - pattern: "CC_SHA256"
+    algorithm: SHA-256
+    confidence: high
+  - pattern: "EVP_sha512"
+    algorithm: SHA-512
+    confidence: high
+  - pattern: "RSA_generate_key"
+    algorithm: RSA
+    confidence: high
+  - pattern: "RSA_public_encrypt"
+    algorithm: RSA
+    confidence: high
+  - pattern: "EC_KEY_new_by_curve_name"
+    algorithm: ECDSA-P256
+    confidence: high
+  - pattern: "EVP_des_ede3"
+    algorithm: 3DES
+    confidence: high
+  - pattern: "EVP_rc4"
+    algorithm: RC4
+    confidence: high
+  - pattern: "OQS_KEM_new"
+    algorithm: ML-KEM-768
+    confidence: high
+  - pattern: "OQS_SIG_new"
+    algorithm: ML-DSA-65
+    confidence: high
+  - pattern: "crypto/md5"
+    algorithm: MD5
+    confidence: high
+  - pattern: "crypto/sha1"
+    algorithm: SHA-1
+    confidence: high
+  - pattern: "crypto/sha256"
+    algorithm: SHA-256
+    confidence: high
+  - pattern: "crypto/aes"
+    algorithm: AES
+    confidence: high
+  - pattern: "crypto/rsa"
+    algorithm: RSA
+    confidence: high
+  - pattern: "crypto/ed25519"
+    algorithm: ED25519
+    confidence: high
+  - pattern: "crypto/ecdsa"
+    algorithm: ECDSA-P256
+    confidence: high
+  - pattern: "chacha20poly1305"
+    algorithm: CHACHA20-POLY1305
+    confidence: high
+
+oids:
+  - oid: "1.2.840.113549.1.1.1"
+    der_hex: "06092a864886f70d010101"
+    algorithm: RSA
+  - oid: "1.2.840.113549.1.1.11"
+    der_hex: "06092a864886f70d01010b"
+    algorithm: RSA
+  - oid: "1.2.840.10045.3.1.7"
+    der_hex: "06082a8648ce3d030107"
+    algorithm: ECDSA-P256
+  - oid: "1.3.132.0.34"
+    der_hex: "06052b81040022"
+    algorithm: ECDSA-P384
+  - oid: "1.3.101.112"
+    der_hex: "06032b6570"
+    algorithm: ED25519
+  - oid: "1.3.101.110"
+    der_hex: "06032b656e"
+    algorithm: X25519
+  - oid: "1.2.840.113549.2.5"
+    der_hex: "06082a864886f70d0205"
+    algorithm: MD5
+  - oid: "1.3.14.3.2.26"
+    der_hex: "06052b0e03021a"
+    algorithm: SHA-1
+  - oid: "2.16.840.1.101.3.4.2.1"
+    der_hex: "0609608648016503040201"
+    algorithm: SHA-256
+  - oid: "2.16.840.1.101.3.4.1.46"
+    der_hex: "060960864801650304012e"
+    algorithm: AES-256-GCM
+  - oid: "2.16.840.1.101.3.4.4.2"
+    der_hex: "0609608648016503040402"
+    algorithm: ML-KEM-768
+  - oid: "2.16.840.1.101.3.4.3.18"
+    der_hex: "0609608648016503040312"
+    algorithm: ML-DSA-65
+
+byte_constants:
+  - id: aes-sbox
+    description: "AES forward S-box prefix (16 bytes)"
+    algorithm: AES
+    hex: "637c777bf26b6fc53001672bfed7ab76"
+    confidence: medium
+  - id: sha256-k-le
+    description: "SHA-256 round constants K[0..3] (little-endian)"
+    algorithm: SHA-256
+    hex: "982f8a4291443771cfefb5e9a5dba539"
+    confidence: medium
+  - id: sha256-k-be
+    description: "SHA-256 round constants K[0..3] (big-endian)"
+    algorithm: SHA-256
+    hex: "428a2f9871374491b5c0fbcf"
+    confidence: medium
+  - id: chacha20-sigma
+    description: "ChaCha20 sigma constant 'expand 32-byte k'"
+    algorithm: CHACHA20
+    hex: "657870616e642033322d62797465206b"
+    confidence: medium
+  - id: md5-t-le
+    description: "MD5 sine constants T[0..3] (little-endian)"
+    algorithm: MD5
+    hex: "78a46ad756b7c7e8db702024eecebd"
+    confidence: medium
