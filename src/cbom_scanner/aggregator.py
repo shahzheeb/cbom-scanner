@@ -44,6 +44,19 @@ def _occurrence_key(occ: Occurrence) -> tuple[object, ...]:
     )
 
 
+def _first_non_none(findings: list[RawFinding], attr: str) -> object | None:
+    ordered = sorted(
+        findings,
+        key=lambda f: _CONFIDENCE_RANK[f.occurrence.confidence],
+        reverse=True,
+    )
+    for f in ordered:
+        val: object = getattr(f, attr, None)
+        if val is not None:
+            return val
+    return None
+
+
 def aggregate_findings(
     raw_findings: list[RawFinding],
     catalog: AlgorithmCatalog,
@@ -52,7 +65,12 @@ def aggregate_findings(
     grouped: dict[tuple[AssetType, str], list[RawFinding]] = {}
     for finding in raw_findings:
         canonical_id = catalog.normalize_id(finding)
-        grouped.setdefault((finding.asset_type, canonical_id), []).append(finding)
+        effective_type = finding.asset_type
+        if effective_type != AssetType.CERTIFICATE:
+            meta_type = catalog.lookup(canonical_id).get("asset_type")
+            if meta_type in (AssetType.PROTOCOL.value, AssetType.ALGORITHM.value):
+                effective_type = AssetType(meta_type)
+        grouped.setdefault((effective_type, canonical_id), []).append(finding)
 
     assets: list[CryptoAsset] = []
     for (asset_type, canonical_id), findings in sorted(
@@ -75,6 +93,7 @@ def aggregate_findings(
         if asset_type == AssetType.CERTIFICATE and first.certificate_metadata:
             cert_meta = first.certificate_metadata
             risk_level, risk_tags, recommendation = catalog.classify_certificate(first)
+            c_bits = catalog.certificate_classical_bits(cert_meta, risk_level)
             name = cert_meta.subject_name or f"Certificate {canonical_id}"
             assets.append(
                 CryptoAsset(
@@ -83,9 +102,8 @@ def aggregate_findings(
                     name=name,
                     asset_type=AssetType.CERTIFICATE,
                     oid=first.oid,
-                    classical_security_level=(
-                        112 if cert_meta.key_size and cert_meta.key_size >= 2048 else None
-                    ),
+                    curve=first.curve,
+                    classical_security_level=c_bits,
                     nist_quantum_security_level=0 if risk_level != RiskLevel.QUANTUM_SAFE else 1,
                     risk_level=risk_level,
                     risk_tags=risk_tags,
@@ -103,13 +121,21 @@ def aggregate_findings(
         risk_raw = meta.get("risk_level", RiskLevel.UNKNOWN.value)
         risk_level = RiskLevel(risk_raw)
 
-        # Merge protocol cipher suites if present
+        merged_key_size = _first_non_none(findings, "key_size")
+        merged_mode = _first_non_none(findings, "mode")
+        merged_padding = _first_non_none(findings, "padding")
+        merged_curve = _first_non_none(findings, "curve")
+        merged_oid = _first_non_none(findings, "oid")
+        merged_proto_ver = _first_non_none(findings, "protocol_version")
+
         protocol_props: dict[str, object] | None = None
         if asset_type == AssetType.PROTOCOL:
             suites = sorted({s for f in findings for s in f.cipher_suites})
-            proto_ver = first.protocol_version or meta.get("name", canonical_id).replace("TLS ", "")
+            proto_name = str(meta.get("name", canonical_id))
+            proto_ver = str(merged_proto_ver or proto_name.replace("TLS ", "").replace("SSL ", ""))
+            proto_kind = "tls" if proto_name.upper().startswith(("TLS", "SSL")) else "other"
             protocol_props = {
-                "type": "tls",
+                "type": proto_kind,
                 "version": proto_ver,
                 **({"cipherSuites": [{"name": s} for s in suites]} if suites else {}),
             }
@@ -124,12 +150,12 @@ def aggregate_findings(
                 parameter_set_identifier=(
                     str(meta["parameter_set"])
                     if meta.get("parameter_set") is not None
-                    else (str(first.key_size) if first.key_size else None)
+                    else (str(merged_key_size) if merged_key_size else None)
                 ),
-                mode=meta.get("mode") or first.mode,
-                padding=first.padding,
-                curve=meta.get("curve") or first.curve,
-                oid=meta.get("oid") or first.oid,
+                mode=meta.get("mode") or (str(merged_mode) if merged_mode else None),
+                padding=str(merged_padding) if merged_padding else None,
+                curve=meta.get("curve") or (str(merged_curve) if merged_curve else None),
+                oid=meta.get("oid") or (str(merged_oid) if merged_oid else None),
                 crypto_functions=list(meta.get("crypto_functions", [])),
                 classical_security_level=meta.get("classical_security_level"),
                 nist_quantum_security_level=meta.get("nist_quantum_security_level"),

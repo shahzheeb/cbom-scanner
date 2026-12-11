@@ -3,9 +3,16 @@
 from __future__ import annotations
 
 import re
+from datetime import UTC, datetime
 from typing import Any
 
-from cbom_scanner.models import AssetType, Primitive, RawFinding, RiskLevel
+from cbom_scanner.models import (
+    AssetType,
+    CertificateMetadata,
+    Primitive,
+    RawFinding,
+    RiskLevel,
+)
 
 _DYNAMIC_NORM_MAP: dict[str, str] = {
     "MD5": "MD5",
@@ -27,6 +34,10 @@ _DYNAMIC_NORM_MAP: dict[str, str] = {
     "BLAKE2B": "BLAKE2B",
     "BLAKE2S": "BLAKE2S",
     "BLAKE3": "BLAKE3",
+    "SHAKE128": "SHAKE128",
+    "SHAKE-128": "SHAKE128",
+    "SHAKE256": "SHAKE256",
+    "SHAKE-256": "SHAKE256",
     "DES": "DES",
     "DES-CBC": "DES",
     "DES-ECB": "DES",
@@ -45,14 +56,25 @@ _DYNAMIC_NORM_MAP: dict[str, str] = {
     "AES-GCM": "AES-256-GCM",
     "AES-CBC": "AES-256-CBC",
     "AES-ECB": "AES-128-ECB",
+    "AES-CTR": "AES-256-CTR",
+    "AES-CFB": "AES-256-CFB",
+    "AES-OFB": "AES-256-OFB",
     "AES-128-ECB": "AES-128-ECB",
+    "AES-192-ECB": "AES-192-ECB",
     "AES-256-ECB": "AES-256-ECB",
     "AES-128-CBC": "AES-128-CBC",
+    "AES-192-CBC": "AES-192-CBC",
     "AES-256-CBC": "AES-256-CBC",
     "AES-128-GCM": "AES-128-GCM",
     "AES-192-GCM": "AES-192-GCM",
     "AES-256-GCM": "AES-256-GCM",
+    "AES-128-CTR": "AES-128-CTR",
+    "AES-192-CTR": "AES-192-CTR",
     "AES-256-CTR": "AES-256-CTR",
+    "AES-128-CFB": "AES-128-CFB",
+    "AES-256-CFB": "AES-256-CFB",
+    "AES-128-OFB": "AES-128-OFB",
+    "AES-256-OFB": "AES-256-OFB",
     "CHACHA20": "CHACHA20",
     "CHACHA20-POLY1305": "CHACHA20-POLY1305",
     "RSA": "RSA",
@@ -70,12 +92,19 @@ _DYNAMIC_NORM_MAP: dict[str, str] = {
     "P-521": "ECDSA-P521",
     "SECP521R1": "ECDSA-P521",
     "ED25519": "ED25519",
+    "ED448": "ED448",
     "X25519": "X25519",
+    "X448": "X448",
     "HMAC": "HMAC",
+    "HMAC-MD5": "HMAC-MD5",
     "HMAC-SHA1": "HMAC-SHA1",
     "HMAC-SHA-1": "HMAC-SHA1",
     "HMAC-SHA256": "HMAC-SHA256",
     "HMAC-SHA-256": "HMAC-SHA256",
+    "HMAC-SHA384": "HMAC-SHA384",
+    "HMAC-SHA-384": "HMAC-SHA384",
+    "HMAC-SHA512": "HMAC-SHA512",
+    "HMAC-SHA-512": "HMAC-SHA512",
     "PBKDF2": "PBKDF2",
     "SCRYPT": "SCRYPT",
     "ARGON2": "ARGON2ID",
@@ -99,6 +128,14 @@ _DYNAMIC_NORM_MAP: dict[str, str] = {
     "DILITHIUM5": "ML-DSA-87",
     "SLH-DSA-SHA2-128S": "SLH-DSA-SHA2-128S",
     "SPHINCS+": "SLH-DSA-SHA2-128S",
+    "SSLV2": "SSL-2.0",
+    "SSL2": "SSL-2.0",
+    "SSL-2": "SSL-2.0",
+    "SSL-2.0": "SSL-2.0",
+    "SSLV3": "SSL-3.0",
+    "SSL3": "SSL-3.0",
+    "SSL-3": "SSL-3.0",
+    "SSL-3.0": "SSL-3.0",
     "TLSV1": "TLS-1.0",
     "TLSV1.0": "TLS-1.0",
     "TLS-1.0": "TLS-1.0",
@@ -135,29 +172,44 @@ class AlgorithmCatalog:
         raw = finding.algorithm_hint.strip()
         cleaned = re.sub(r"[\s_]+", "-", raw).upper()
 
-        # Combine RSA + explicit key size (e.g., RSA + 2048 -> RSA-2048)
+        # Combine RSA + explicit key size (e.g., RSA + 1536 -> RSA-1536, RSA + 2048 -> RSA-2048)
         if cleaned == "RSA" and finding.key_size:
-            candidate = f"RSA-{finding.key_size}"
-            if candidate in self._entries:
-                return candidate
-            if finding.key_size < 2048:
-                return "RSA-1024"
-            return candidate
+            return f"RSA-{finding.key_size}"
 
-        # Combine AES + key_size + mode if available
-        if cleaned == "AES" and (finding.key_size or finding.mode):
-            size_part = str(finding.key_size or 256)
-            mode_part = (finding.mode or "GCM").upper()
-            candidate = f"AES-{size_part}-{mode_part}"
+        # Resolve curve-parameterized EC keys (e.g., WebCrypto EC + namedCurve=P-384)
+        if cleaned in ("EC", "ECDSA", "ECDSA-P256") and finding.curve:
+            curve_key = re.sub(r"[\s_]+", "-", finding.curve.strip()).upper()
+            if curve_key in self._alias_map:
+                return self._alias_map[curve_key]
+
+        # Handle WebCrypto / mode-prefixed AES with explicit key size (e.g. AES-GCM + 128)
+        if cleaned in ("AES-GCM", "AES-CBC", "AES-ECB", "AES-CTR", "AES-CFB", "AES-OFB"):
+            mode_part = cleaned.split("-", 1)[1]
+            if finding.key_size:
+                candidate = f"AES-{finding.key_size}-{mode_part}"
+                if candidate in self._entries:
+                    return candidate
+
+        # Combine AES + explicit mode (only when mode is actually known; never guess GCM)
+        if cleaned == "AES" and finding.mode:
+            mode_part = finding.mode.strip().upper()
+            if finding.key_size:
+                candidate = f"AES-{finding.key_size}-{mode_part}"
+                if candidate in self._entries:
+                    return candidate
+            default_size = "128" if mode_part == "ECB" else "256"
+            candidate = f"AES-{default_size}-{mode_part}"
             if candidate in self._entries:
                 return candidate
+            if f"AES-{mode_part}" in self._alias_map:
+                return self._alias_map[f"AES-{mode_part}"]
+
+        # Check explicit key-size variant before generic alias defaults
+        if finding.key_size and f"{cleaned}-{finding.key_size}" in self._entries:
+            return f"{cleaned}-{finding.key_size}"
 
         if cleaned in self._alias_map:
             return self._alias_map[cleaned]
-
-        # Handle WebCrypto / OpenSSL style names like "AES-GCM" or "RSA-2048"
-        if finding.key_size and f"{cleaned}-{finding.key_size}" in self._entries:
-            return f"{cleaned}-{finding.key_size}"
 
         return cleaned or "UNKNOWN"
 
@@ -175,13 +227,14 @@ class AlgorithmCatalog:
             is_broken = bits < 2048
             risk_val = RiskLevel.BROKEN.value if is_broken else RiskLevel.QUANTUM_VULNERABLE.value
             tags = ["broken", "insufficient-key-size"] if is_broken else ["quantum-vulnerable"]
+            c_bits = 80 if is_broken else (152 if bits >= 4096 else (128 if bits >= 3072 else 112))
             return {
                 "name": canonical_id,
                 "primitive": Primitive.PKE.value,
                 "parameter_set": str(bits),
                 "oid": "1.2.840.113549.1.1.1",
                 "crypto_functions": ["keygen", "encrypt", "decrypt", "sign", "verify"],
-                "classical_security_level": 80 if is_broken else 112,
+                "classical_security_level": c_bits,
                 "nist_quantum_security_level": 0,
                 "risk_level": risk_val,
                 "risk_tags": tags,
@@ -190,6 +243,37 @@ class AlgorithmCatalog:
 
         return {}
 
+    def certificate_classical_bits(
+        self, cert: CertificateMetadata, risk_level: RiskLevel
+    ) -> int | None:
+        """Compute classical security bits for an X.509 certificate."""
+        sig_norm = (cert.signature_algorithm or "").lower().replace("-", "")
+        if any(weak_hash in sig_norm for weak_hash in ("md2", "md4", "md5", "sha1")):
+            return 0
+
+        pub_alg = (cert.public_key_algorithm or "").lower()
+        bits = cert.key_size
+        if bits is None:
+            return None
+
+        if "rsa" in pub_alg:
+            if bits < 2048:
+                return 80
+            if bits >= 4096:
+                return 152
+            if bits >= 3072:
+                return 128
+            return 112
+        if "ec" in pub_alg or "ed25519" in pub_alg or "ed448" in pub_alg:
+            if "ed25519" in pub_alg:
+                return 128
+            if "ed448" in pub_alg:
+                return 224
+            return min(256, bits // 2)
+        if "dsa" in pub_alg:
+            return 80 if bits < 2048 else 112
+        return 0 if risk_level == RiskLevel.BROKEN else None
+
     def classify_certificate(self, finding: RawFinding) -> tuple[RiskLevel, list[str], str | None]:
         """Determine risk level and tags for an X.509 certificate."""
         cert = finding.certificate_metadata
@@ -197,11 +281,32 @@ class AlgorithmCatalog:
             return RiskLevel.UNKNOWN, [], None
 
         tags: list[str] = ["x509"]
-        sig_alg = (cert.signature_algorithm or "").lower()
+        sig_norm = (cert.signature_algorithm or "").lower().replace("-", "")
         pub_alg = (cert.public_key_algorithm or "").lower()
         key_size = cert.key_size
 
-        if "md5" in sig_alg or "sha1" in sig_alg:
+        if cert.subject_name and cert.issuer_name and cert.subject_name == cert.issuer_name:
+            tags.append("self-signed")
+
+        now = datetime.now(UTC)
+        is_expired = False
+        is_not_yet_valid = False
+        if cert.not_valid_after:
+            try:
+                if datetime.fromisoformat(cert.not_valid_after) < now:
+                    is_expired = True
+                    tags.append("expired")
+            except ValueError:
+                pass
+        if cert.not_valid_before:
+            try:
+                if datetime.fromisoformat(cert.not_valid_before) > now:
+                    is_not_yet_valid = True
+                    tags.append("not-yet-valid")
+            except ValueError:
+                pass
+
+        if any(weak_hash in sig_norm for weak_hash in ("md2", "md4", "md5", "sha1")):
             tags.extend(["broken", "weak-cert-signature"])
             return (
                 RiskLevel.BROKEN,
@@ -217,7 +322,33 @@ class AlgorithmCatalog:
                 "Replace RSA key < 2048 bits immediately.",
             )
 
-        if any(k in pub_alg for k in ("rsa", "ec", "dsa", "ed25519", "ed448")):
+        if "dsa" in pub_alg and key_size is not None and key_size < 2048:
+            tags.extend(["broken", "insufficient-key-size"])
+            return (
+                RiskLevel.BROKEN,
+                tags,
+                "Replace DSA key < 2048 bits with Ed25519 or ML-DSA.",
+            )
+
+        if "ec" in pub_alg and key_size is not None and key_size < 224:
+            tags.extend(["broken", "weak-curve"])
+            return (
+                RiskLevel.BROKEN,
+                tags,
+                "Replace weak EC curve (< 224 bits) with P-256/P-384 or ML-DSA.",
+            )
+
+        if is_expired or is_not_yet_valid:
+            tags.append("quantum-vulnerable")
+            return (
+                RiskLevel.WEAK,
+                tags,
+                "Renew/replace expired or invalid certificate and plan PQC migration.",
+            )
+
+        if any(
+            k in pub_alg for k in ("rsa", "ec", "dsa", "ed25519", "ed448", "x25519", "x448", "dh")
+        ):
             tags.append("quantum-vulnerable")
             return (
                 RiskLevel.QUANTUM_VULNERABLE,

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from cbom_scanner.models import RiskLevel, ScanResult
+from cbom_scanner.models import AssetType, RiskLevel, ScanResult
 
 _RISK_TO_SARIF_LEVEL: dict[RiskLevel, str] = {
     RiskLevel.BROKEN: "error",
@@ -22,16 +22,24 @@ def to_sarif_dict(result: ScanResult) -> dict[str, Any]:
     sarif_results: list[dict[str, Any]] = []
 
     for asset in result.assets:
-        rule_id = f"cbom/{asset.canonical_id.lower()}"
+        if asset.asset_type == AssetType.CERTIFICATE:
+            rule_id = "cbom/x509-certificate"
+            rule_name = "X.509 Certificate"
+            short_desc = "X.509 cryptographic certificate detected"
+        else:
+            rule_id = f"cbom/{asset.canonical_id.lower()}"
+            rule_name = asset.name
+            short_desc = f"Cryptographic asset detected: {asset.name}"
+
         level = _RISK_TO_SARIF_LEVEL.get(asset.risk_level, "note")
         if rule_id not in rules_by_id:
             rules_by_id[rule_id] = {
                 "id": rule_id,
-                "name": asset.name,
-                "shortDescription": {"text": f"Cryptographic asset detected: {asset.name}"},
+                "name": rule_name,
+                "shortDescription": {"text": short_desc},
                 "fullDescription": {
                     "text": asset.recommendation
-                    or f"{asset.name} ({asset.risk_level.value}, conf: {asset.confidence.value})"
+                    or f"{rule_name} ({asset.risk_level.value}, conf: {asset.confidence.value})"
                 },
                 "defaultConfiguration": {"level": level},
                 "properties": {
@@ -42,11 +50,18 @@ def to_sarif_dict(result: ScanResult) -> dict[str, Any]:
 
         for occ in asset.occurrences:
             phys_loc: dict[str, Any] = {"artifactLocation": {"uri": occ.location}}
+            region: dict[str, Any] = {}
             if occ.line is not None and occ.line >= 1:
-                phys_loc["region"] = {
-                    "startLine": occ.line,
-                    **({"startColumn": occ.column} if occ.column and occ.column >= 1 else {}),
-                }
+                region["startLine"] = occ.line
+                if occ.column and occ.column >= 1:
+                    region["startColumn"] = occ.column
+            elif occ.offset is not None and occ.offset >= 0:
+                region["byteOffset"] = occ.offset
+            if occ.snippet:
+                region["snippet"] = {"text": occ.snippet}
+            if region:
+                phys_loc["region"] = region
+
             msg = (
                 f"Detected {asset.name} [{asset.risk_level.value}] "
                 f"via {occ.source_kind.value} (confidence: {occ.confidence.value})."
@@ -60,6 +75,9 @@ def to_sarif_dict(result: ScanResult) -> dict[str, Any]:
                     "level": level,
                     "message": {"text": msg},
                     "locations": [{"physicalLocation": phys_loc}],
+                    "partialFingerprints": {
+                        "bomRef": asset.bom_ref,
+                    },
                 }
             )
 

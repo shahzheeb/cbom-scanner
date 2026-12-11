@@ -17,6 +17,7 @@ class SourceRule(BaseModel):
 
     id: str
     algorithm: str
+    default_algorithm: str | None = None
     call_patterns: list[str] = Field(default_factory=list)
     arg_index: int | None = None
     arg_name: str | None = None
@@ -108,6 +109,8 @@ def load_rules(custom_rules_dir: Path | None = None) -> RuleBundle:
     bundle = RuleBundle()
     dirs = [get_builtin_rules_dir()]
     if custom_rules_dir is not None:
+        if not custom_rules_dir.exists():
+            raise FileNotFoundError(f"Custom rules directory not found: {custom_rules_dir}")
         dirs.append(custom_rules_dir)
 
     for base_dir in dirs:
@@ -117,7 +120,7 @@ def load_rules(custom_rules_dir: Path | None = None) -> RuleBundle:
         catalog_path = base_dir / "catalog" / "algorithms.yaml"
         if catalog_path.exists():
             data = _read_yaml(catalog_path)
-            algos = data.get("algorithms", {})
+            algos = data.get("algorithms") or {}
             if isinstance(algos, dict):
                 bundle.algorithms.update(algos)
 
@@ -126,9 +129,14 @@ def load_rules(custom_rules_dir: Path | None = None) -> RuleBundle:
             for yaml_file in sorted(source_dir.glob("*.yaml")):
                 lang = yaml_file.stem
                 data = _read_yaml(yaml_file)
-                raw_rules = data.get("rules", [])
+                raw_rules = data.get("rules") or []
+                if not isinstance(raw_rules, list):
+                    continue
                 parsed = [SourceRule.model_validate(item) for item in raw_rules]
-                bundle.source_rules.setdefault(lang, []).extend(parsed)
+                existing = {r.id: r for r in bundle.source_rules.get(lang, [])}
+                for item in parsed:
+                    existing[item.id] = item
+                bundle.source_rules[lang] = list(existing.values())
 
         pkg_path = base_dir / "dependencies" / "packages.yaml"
         if pkg_path.exists():

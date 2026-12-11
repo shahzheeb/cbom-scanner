@@ -17,6 +17,7 @@ rules:
     description: Require at least 128-bit classical security for symmetric/hash primitives.
     severity: warn
     match:
+      primitives: ["block-cipher", "stream-cipher", "ae", "hash", "mac", "kdf", "drbg", "xof"]
       min_classical_bits: 128
 
   - id: warn-quantum-vulnerable

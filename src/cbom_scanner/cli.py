@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import io
 import json
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
+import yaml
+from pydantic import ValidationError
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 from cbom_scanner import __version__
@@ -62,6 +66,25 @@ class DiffFormat(StrEnum):
     MARKDOWN = "markdown"
 
 
+def _load_json_file(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        err_console.print(f"[bold red]Error:[/bold red] File not found: {escape(str(path))}")
+        raise typer.Exit(code=1)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        err_console.print(
+            f"[bold red]Error:[/bold red] Failed to parse {escape(str(path))}: {escape(str(exc))}"
+        )
+        raise typer.Exit(code=1) from exc
+    if not isinstance(data, dict):
+        err_console.print(
+            f"[bold red]Error:[/bold red] Expected JSON object in {escape(str(path))}"
+        )
+        raise typer.Exit(code=1)
+    return data
+
+
 @app.command()
 def version() -> None:
     """Print cbom-scanner version."""
@@ -98,23 +121,46 @@ def scan(
     ] = False,
 ) -> None:
     """Scan a repository, binary, certificate, or container image and emit a CBOM."""
-    orchestrator = ScanOrchestrator(custom_rules_dir=rules_dir)
+    try:
+        orchestrator = ScanOrchestrator(custom_rules_dir=rules_dir)
+    except (FileNotFoundError, OSError, yaml.YAMLError, ValidationError) as exc:
+        err_console.print(f"[bold red]Error:[/bold red] {escape(str(exc))}")
+        raise typer.Exit(code=1) from exc
+
+    policy_eval: PolicyEvaluation | None = None
+    pol_cfg = None
+    if policy or fail_on:
+        try:
+            pol_cfg = (
+                resolve_policy(policy, orchestrator.rules)
+                if policy
+                else resolve_policy("baseline", orchestrator.rules)
+            )
+        except (ValueError, OSError, yaml.YAMLError, ValidationError) as exc:
+            err_console.print(f"[bold red]Error:[/bold red] {escape(str(exc))}")
+            raise typer.Exit(code=1) from exc
+
     result = orchestrator.scan(target, excludes=exclude, allow_pull=not no_pull)
 
     for err in result.errors:
-        err_console.print(f"[bold red]Error:[/bold red] {err}")
+        err_console.print(f"[bold red]Error:[/bold red] {escape(err)}")
 
-    policy_eval: PolicyEvaluation | None = None
-    if policy or fail_on:
-        pol_cfg = (
-            resolve_policy(policy, orchestrator.rules)
-            if policy
-            else resolve_policy("baseline", orchestrator.rules)
-        )
+    if result.errors and not result.assets:
+        raise typer.Exit(code=1)
+
+    if pol_cfg is not None:
         policy_eval = evaluate_policy(result.assets, pol_cfg, fail_on_levels=fail_on)
 
     if output_format == OutputFormat.TABLE:
-        render_scan_table(result, console, policy_eval=policy_eval)
+        if output is not None:
+            buf = io.StringIO()
+            file_console = Console(file=buf, width=140, no_color=True, highlight=False)
+            render_scan_table(result, file_console, policy_eval=policy_eval)
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(buf.getvalue(), encoding="utf-8")
+            err_console.print(f"Wrote table output to {escape(str(output))}")
+        else:
+            render_scan_table(result, console, policy_eval=policy_eval)
     else:
         if output_format == OutputFormat.CBOM:
             rendered = to_cyclonedx_json(result)
@@ -126,15 +172,13 @@ def scan(
         if output is not None:
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(rendered, encoding="utf-8")
-            err_console.print(f"Wrote {output_format.value} output to {output}")
+            err_console.print(f"Wrote {output_format.value} output to {escape(str(output))}")
         else:
             typer.echo(rendered)
 
-        if policy_eval is not None and not policy_eval.passed:
+        if policy_eval is not None and policy_eval.violations:
             render_policy_evaluation(policy_eval, err_console)
 
-    if result.errors and not result.assets:
-        raise typer.Exit(code=1)
     if policy_eval is not None and not policy_eval.passed:
         raise typer.Exit(code=2)
 
@@ -152,16 +196,20 @@ def check(
         list[RiskLevel] | None,
         typer.Option("--fail-on", help="Fail CI if any asset matches these risk levels."),
     ] = None,
+    rules_dir: Annotated[
+        Path | None, typer.Option("--rules-dir", help="Additional custom YAML rules directory.")
+    ] = None,
 ) -> None:
     """Evaluate an existing CycloneDX CBOM JSON against a policy."""
-    if not cbom_file.is_file():
-        err_console.print(f"[bold red]Error:[/bold red] File not found: {cbom_file}")
-        raise typer.Exit(code=1)
-
-    bom = json.loads(cbom_file.read_text(encoding="utf-8"))
+    bom = _load_json_file(cbom_file)
     assets = assets_from_cyclonedx_dict(bom)
-    rules = load_rules()
-    pol_cfg = resolve_policy(policy, rules)
+    try:
+        rules = load_rules(rules_dir)
+        pol_cfg = resolve_policy(policy, rules)
+    except (FileNotFoundError, ValueError, OSError, yaml.YAMLError, ValidationError) as exc:
+        err_console.print(f"[bold red]Error:[/bold red] {escape(str(exc))}")
+        raise typer.Exit(code=1) from exc
+
     policy_eval = evaluate_policy(assets, pol_cfg, fail_on_levels=fail_on)
     render_policy_evaluation(policy_eval, console)
     if not policy_eval.passed:
@@ -173,20 +221,16 @@ def validate(
     cbom_file: Annotated[Path, typer.Argument(help="Path to a CycloneDX 1.6 CBOM JSON file.")],
 ) -> None:
     """Validate a CBOM JSON file against the bundled CycloneDX 1.6 JSON Schema."""
-    if not cbom_file.is_file():
-        err_console.print(f"[bold red]Error:[/bold red] File not found: {cbom_file}")
-        raise typer.Exit(code=1)
-
-    bom = json.loads(cbom_file.read_text(encoding="utf-8"))
+    bom = _load_json_file(cbom_file)
     errors = validate_cyclonedx_cbom(bom)
     if errors:
         err_console.print(
             f"[bold red]Schema validation failed ({len(errors)} error(s)):[/bold red]"
         )
         for e in errors[:20]:
-            err_console.print(f"  - {e}")
+            err_console.print(f"  - {escape(e)}")
         raise typer.Exit(code=1)
-    console.print(f"[bold green]Valid CycloneDX 1.6 CBOM:[/bold green] {cbom_file}")
+    console.print(f"[bold green]Valid CycloneDX 1.6 CBOM:[/bold green] {escape(str(cbom_file))}")
 
 
 @app.command()
@@ -198,8 +242,8 @@ def diff(
     ] = DiffFormat.TABLE,
 ) -> None:
     """Compare two CycloneDX CBOM JSON files to track cryptographic & PQC changes."""
-    old_data = json.loads(old_cbom.read_text(encoding="utf-8"))
-    new_data = json.loads(new_cbom.read_text(encoding="utf-8"))
+    old_data = _load_json_file(old_cbom)
+    new_data = _load_json_file(new_cbom)
     diff_data = diff_cboms(old_data, new_data)
 
     if output_format == DiffFormat.JSON:
@@ -217,7 +261,12 @@ def rules_list(
     ] = None,
 ) -> None:
     """List loaded source, dependency, and binary detection rules."""
-    bundle = load_rules(rules_dir)
+    try:
+        bundle = load_rules(rules_dir)
+    except (FileNotFoundError, OSError, yaml.YAMLError, ValidationError) as exc:
+        err_console.print(f"[bold red]Error:[/bold red] {escape(str(exc))}")
+        raise typer.Exit(code=1) from exc
+
     table = Table(title="Loaded Source AST Rules")
     table.add_column("Language")
     table.add_column("Rule ID")
@@ -225,7 +274,7 @@ def rules_list(
     table.add_column("Confidence")
     for lang, items in sorted(bundle.source_rules.items()):
         for r in items:
-            table.add_row(lang, r.id, r.algorithm, r.confidence.value)
+            table.add_row(lang, escape(r.id), escape(r.algorithm), r.confidence.value)
     console.print(table)
     console.print(
         f"Catalog algorithms: {len(bundle.algorithms)} | "
@@ -244,5 +293,5 @@ def rules_policies() -> None:
     table.add_column("Rules")
     table.add_column("Description")
     for name, pol in sorted(bundle.policies.items()):
-        table.add_row(name, str(len(pol.rules)), pol.description)
+        table.add_row(escape(name), str(len(pol.rules)), escape(pol.description))
     console.print(table)

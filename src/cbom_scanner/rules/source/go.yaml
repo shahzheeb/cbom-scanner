@@ -87,7 +87,12 @@ rules:
 
   - id: go-csprng
     algorithm: CSPRNG
-    call_patterns: ["rand.Read"]
+    call_patterns: ["crypto/rand.Read", "rand.Read"]
+    confidence: medium
+
+  - id: go-math-rand
+    algorithm: PRNG-NON-CRYPTO
+    call_patterns: ["math/rand.Read", "math/rand.Int", "math/rand.Intn"]
     confidence: medium
 
   - id: go-circl-mlkem

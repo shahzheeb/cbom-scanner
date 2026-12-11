@@ -13,6 +13,20 @@ from referencing import Registry, Resource
 from cbom_scanner.models import AssetType, CryptoAsset, ScanResult
 from cbom_scanner.rules_loader import get_builtin_schemas_dir
 
+_VALID_CDX_MODES: frozenset[str] = frozenset(
+    {"cbc", "ecb", "ccm", "gcm", "cfb", "ofb", "ctr", "other", "unknown"}
+)
+_VALID_CDX_PADDINGS: frozenset[str] = frozenset(
+    {"pkcs5", "pkcs7", "pkcs1v15", "oaep", "raw", "other", "unknown"}
+)
+
+
+def _norm_cdx_enum(value: str, allowed: frozenset[str]) -> str:
+    lowered = value.strip().lower().replace("-", "")
+    if lowered in allowed:
+        return lowered
+    return "other"
+
 
 def _build_crypto_properties(asset: CryptoAsset) -> dict[str, Any]:
     props: dict[str, Any] = {"assetType": asset.asset_type.value}
@@ -26,9 +40,9 @@ def _build_crypto_properties(asset: CryptoAsset) -> dict[str, Any]:
         if asset.curve:
             alg["curve"] = asset.curve
         if asset.mode:
-            alg["mode"] = asset.mode
+            alg["mode"] = _norm_cdx_enum(asset.mode, _VALID_CDX_MODES)
         if asset.padding:
-            alg["padding"] = asset.padding
+            alg["padding"] = _norm_cdx_enum(asset.padding, _VALID_CDX_PADDINGS)
         if asset.crypto_functions:
             alg["cryptoFunctions"] = asset.crypto_functions
         if asset.classical_security_level is not None:
@@ -51,6 +65,8 @@ def _build_crypto_properties(asset: CryptoAsset) -> dict[str, Any]:
         props["certificateProperties"] = cert_props
     elif asset.asset_type == AssetType.PROTOCOL and asset.protocol_properties:
         props["protocolProperties"] = asset.protocol_properties
+    elif asset.asset_type == AssetType.RELATED_CRYPTO_MATERIAL:
+        props["relatedCryptoMaterialProperties"] = {"type": "other"}
 
     if asset.oid:
         props["oid"] = asset.oid
@@ -84,6 +100,22 @@ def _build_custom_properties(asset: CryptoAsset) -> list[dict[str, str]]:
         {"name": "cbom-scanner:risk-level", "value": asset.risk_level.value},
         {"name": "cbom-scanner:confidence", "value": asset.confidence.value},
     ]
+    if asset.classical_security_level is not None:
+        props.append(
+            {
+                "name": "cbom-scanner:classical-security-level",
+                "value": str(asset.classical_security_level),
+            }
+        )
+    if asset.nist_quantum_security_level is not None:
+        props.append(
+            {
+                "name": "cbom-scanner:nist-quantum-security-level",
+                "value": str(asset.nist_quantum_security_level),
+            }
+        )
+    if asset.primitive is not None:
+        props.append({"name": "cbom-scanner:primitive", "value": asset.primitive.value})
     if asset.risk_tags:
         props.append({"name": "cbom-scanner:risk-tags", "value": ",".join(asset.risk_tags)})
     if asset.recommendation:
@@ -109,7 +141,11 @@ def _build_custom_properties(asset: CryptoAsset) -> list[dict[str, str]]:
 
 def to_cyclonedx_dict(result: ScanResult) -> dict[str, Any]:
     """Convert a ScanResult into a CycloneDX 1.6 CBOM dictionary."""
-    target_name = Path(result.target).name or result.target
+    if result.target_type == "container_image":
+        target_name = result.target
+    else:
+        target_name = Path(result.target).name or result.target
+
     components: list[dict[str, Any]] = []
     for asset in result.assets:
         comp: dict[str, Any] = {
@@ -175,5 +211,8 @@ def validate_cyclonedx_cbom(bom_data: dict[str, Any]) -> list[str]:
     registry: Registry[Any] = Registry().with_resources(resources_list)
     validator_cls = jsonschema.validators.validator_for(bom_schema)
     validator = validator_cls(bom_schema, registry=registry)
-    errors = sorted(validator.iter_errors(bom_data), key=lambda e: list(e.path))
+    errors = sorted(
+        validator.iter_errors(bom_data),
+        key=lambda e: [str(p) for p in e.path],
+    )
     return [f"{'.'.join(str(p) for p in err.path) or '<root>'}: {err.message}" for err in errors]

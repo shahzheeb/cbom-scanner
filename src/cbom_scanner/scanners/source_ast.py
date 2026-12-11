@@ -24,6 +24,8 @@ from cbom_scanner.models import (
 from cbom_scanner.rules_loader import RuleBundle, SourceRule
 from cbom_scanner.scanners.base import ScanContext
 
+DEFAULT_MAX_FILE_BYTES = 5 * 1024 * 1024  # 5 MiB
+
 _EXT_TO_LANG: dict[str, str] = {
     ".py": "python",
     ".js": "javascript",
@@ -68,7 +70,18 @@ _SCOPE_NODES: frozenset[str] = frozenset(
         "function_item",
         "method_declaration",
         "func_literal",
-        "block",
+    }
+)
+
+_RING_CONSTANT_PATTERNS: frozenset[str] = frozenset(
+    {
+        "AES_256_GCM",
+        "AES_128_GCM",
+        "CHACHA20_POLY1305",
+        "SHA256",
+        "SHA512",
+        "ED25519",
+        "X25519",
     }
 )
 
@@ -92,26 +105,17 @@ def _parse_int(text: str) -> int | None:
         return None
 
 
-def _extract_literal(node: tree_sitter.Node, source: bytes) -> str | int | dict[str, Any] | None:
+def _extract_literal(node: tree_sitter.Node, source: bytes) -> str | int | None:
     ntype = node.type
     text = _node_text(node, source)
     if ntype in ("string", "string_literal", "interpreted_string_literal", "raw_string_literal"):
         return _strip_quotes(text)
+    if ntype == "template_string":
+        if any(c.type == "template_substitution" for c in node.children):
+            return None
+        return _strip_quotes(text)
     if ntype in ("integer", "integer_literal", "int_literal", "number"):
-        val = _parse_int(text)
-        return val if val is not None else None
-    if ntype == "object":
-        result: dict[str, Any] = {}
-        for child in node.named_children:
-            if child.type == "pair":
-                key_node = child.child_by_field_name("key")
-                val_node = child.child_by_field_name("value")
-                if key_node and val_node:
-                    k = _strip_quotes(_node_text(key_node, source))
-                    v = _extract_literal(val_node, source)
-                    if v is not None:
-                        result[k] = v
-        return result
+        return _parse_int(text)
     return None
 
 
@@ -120,13 +124,19 @@ def _resolve_value(
     source: bytes,
     env: dict[str, str | int | dict[str, Any]],
 ) -> str | int | dict[str, Any] | None:
-    lit = _extract_literal(node, source)
-    if lit is not None:
-        return lit
-    if node.type in ("identifier", "property_identifier"):
-        name = _node_text(node, source)
-        if name in env:
-            return env[name]
+    # Unwrap TypeScript `as const` / type assertions
+    if (
+        node.type
+        in (
+            "as_expression",
+            "satisfies_expression",
+            "type_assertion",
+            "parenthesized_expression",
+        )
+        and node.named_children
+    ):
+        return _resolve_value(node.named_children[0], source, env)
+
     if node.type == "object":
         result: dict[str, Any] = {}
         for child in node.named_children:
@@ -139,6 +149,15 @@ def _resolve_value(
                     if v is not None:
                         result[k] = v
         return result
+
+    lit = _extract_literal(node, source)
+    if lit is not None:
+        return lit
+
+    if node.type in ("identifier", "property_identifier"):
+        name = _node_text(node, source)
+        if name in env:
+            return env[name]
     return None
 
 
@@ -164,21 +183,33 @@ def _extract_call_args(
     return pos_args, kw_args
 
 
-def _extract_python_mode(line_text: str) -> str | None:
-    m = re.search(r"modes\.(GCM|CBC|ECB|CTR|CFB|OFB)\b", line_text)
+def _extract_python_mode(text: str) -> str | None:
+    m = re.search(r"modes\.(GCM|CBC|ECB|CTR|CFB|OFB)\b", text)
     if m:
         return m.group(1).lower()
-    m2 = re.search(r"AES\.MODE_(GCM|CBC|ECB|CTR|CFB|OFB)\b", line_text)
+    m2 = re.search(r"AES\.MODE_(GCM|CBC|ECB|CTR|CFB|OFB)\b", text)
     if m2:
         return m2.group(1).lower()
+    return None
+
+
+def _extract_python_curve(text: str) -> str | None:
+    m = re.search(r"\b(SECP256R1|SECP384R1|SECP521R1|SECP256K1)\b", text)
+    if m:
+        return m.group(1)
     return None
 
 
 class SourceASTScanner:
     """Parses Python, JS/TS, Go, and Rust files with Tree-sitter."""
 
-    def __init__(self, rules: RuleBundle) -> None:
+    def __init__(
+        self,
+        rules: RuleBundle,
+        max_file_bytes: int = DEFAULT_MAX_FILE_BYTES,
+    ) -> None:
         self._rules = rules
+        self._max_file_bytes = max_file_bytes
         self._thread_local = threading.local()
 
     def _get_parser(self, lang: str) -> tree_sitter.Parser | None:
@@ -206,8 +237,13 @@ class SourceASTScanner:
             return []
 
         try:
+            if path.stat().st_size > self._max_file_bytes:
+                return []
             source = path.read_bytes()
         except OSError:
+            return []
+
+        if b"\x00" in source[:4096]:
             return []
 
         return self.scan_bytes(
@@ -247,6 +283,7 @@ class SourceASTScanner:
 
         self._walk_node(
             node=tree.root_node,
+            parent=None,
             source=source,
             lines=lines,
             lang=lang,
@@ -262,24 +299,81 @@ class SourceASTScanner:
     def _collect_import_aliases(
         self, root: tree_sitter.Node, source: bytes, lang: str
     ) -> dict[str, str]:
-        """Collect simple module/package import aliases (e.g., `import hashlib as hl`)."""
+        """Collect module and symbol import aliases across Python, JS/TS, Go, and Rust."""
         aliases: dict[str, str] = {}
         stack = [root]
         while stack:
             node = stack.pop()
-            if lang == "python" and node.type == "aliased_import":
-                name_n = node.child_by_field_name("name")
-                alias_n = node.child_by_field_name("alias")
-                if name_n and alias_n:
-                    aliases[_node_text(alias_n, source)] = _node_text(name_n, source)
+            if lang == "python":
+                if (
+                    node.type == "aliased_import"
+                    and node.parent
+                    and node.parent.type == "import_statement"
+                ):
+                    name_n = node.child_by_field_name("name")
+                    alias_n = node.child_by_field_name("alias")
+                    if name_n and alias_n:
+                        aliases[_node_text(alias_n, source)] = _node_text(name_n, source)
+                elif node.type == "import_from_statement":
+                    mod_n = node.child_by_field_name("module_name")
+                    if mod_n:
+                        mod_name = _node_text(mod_n, source).rsplit(".", 1)[-1]
+                        for child in node.children:
+                            if child == mod_n:
+                                continue
+                            if child.type == "dotted_name":
+                                sym = _node_text(child, source)
+                                aliases[sym] = f"{mod_name}.{sym}"
+                            elif child.type == "aliased_import":
+                                n_node = child.child_by_field_name("name")
+                                a_node = child.child_by_field_name("alias")
+                                if n_node and a_node:
+                                    aliases[_node_text(a_node, source)] = (
+                                        f"{mod_name}.{_node_text(n_node, source)}"
+                                    )
             elif lang == "go" and node.type == "import_spec":
                 name_n = node.child_by_field_name("name")
                 path_n = node.child_by_field_name("path")
-                if name_n and path_n:
-                    pkg = _strip_quotes(_node_text(path_n, source)).rsplit("/", 1)[-1]
-                    aliases[_node_text(name_n, source)] = pkg
+                if path_n:
+                    full_pkg = _strip_quotes(_node_text(path_n, source))
+                    local_name = (
+                        _node_text(name_n, source) if name_n else full_pkg.rsplit("/", 1)[-1]
+                    )
+                    if local_name not in (".", "_"):
+                        aliases[local_name] = full_pkg
+            elif lang in ("javascript", "typescript", "tsx") and node.type == "import_statement":
+                src_n = node.child_by_field_name("source")
+                mod_name = _strip_quotes(_node_text(src_n, source)) if src_n else ""
+                if "crypto" in mod_name:
+                    for sub in self._iter_descendants(node):
+                        if sub.type == "namespace_import":
+                            for ch in sub.named_children:
+                                if ch.type == "identifier":
+                                    aliases[_node_text(ch, source)] = "crypto"
+                        elif sub.type == "import_specifier":
+                            name_n = sub.child_by_field_name("name")
+                            alias_n = sub.child_by_field_name("alias")
+                            if name_n:
+                                orig = _node_text(name_n, source)
+                                local = _node_text(alias_n, source) if alias_n else orig
+                                aliases[local] = f"crypto.{orig}"
+            elif lang == "rust" and node.type == "use_as_clause":
+                path_n = node.child_by_field_name("path")
+                alias_n = node.child_by_field_name("alias")
+                if path_n and alias_n:
+                    aliases[_node_text(alias_n, source)] = _node_text(path_n, source)
+
             stack.extend(node.children)
         return aliases
+
+    def _iter_descendants(self, root: tree_sitter.Node) -> list[tree_sitter.Node]:
+        out: list[tree_sitter.Node] = []
+        stack = list(root.children)
+        while stack:
+            n = stack.pop()
+            out.append(n)
+            stack.extend(n.children)
+        return out
 
     def _update_env(
         self,
@@ -323,6 +417,7 @@ class SourceASTScanner:
     def _walk_node(
         self,
         node: tree_sitter.Node,
+        parent: tree_sitter.Node | None,
         source: bytes,
         lines: list[str],
         lang: str,
@@ -340,12 +435,24 @@ class SourceASTScanner:
         if node.type in ("call", "call_expression"):
             self._inspect_call(
                 node=node,
+                parent=parent,
                 source=source,
                 lines=lines,
                 lang=lang,
                 rules=rules,
                 aliases=aliases,
                 env=current_env,
+                location=location,
+                layer_digest=layer_digest,
+                findings=findings,
+            )
+        elif lang == "rust" and node.type == "scoped_identifier":
+            self._inspect_rust_constant(
+                node=node,
+                parent=parent,
+                source=source,
+                lines=lines,
+                rules=rules,
                 location=location,
                 layer_digest=layer_digest,
                 findings=findings,
@@ -354,6 +461,7 @@ class SourceASTScanner:
         for child in node.children:
             self._walk_node(
                 node=child,
+                parent=node,
                 source=source,
                 lines=lines,
                 lang=lang,
@@ -365,29 +473,88 @@ class SourceASTScanner:
                 findings=findings,
             )
 
-    def _normalize_callee(self, callee: str, aliases: dict[str, str]) -> str:
+    def _normalize_callee(self, callee: str, aliases: dict[str, str], lang: str) -> str:
         if not aliases:
             return callee
-        parts = callee.split(".")
+        if callee in aliases:
+            return aliases[callee]
+        sep = "::" if lang == "rust" else "."
+        parts = callee.split(sep)
         if parts[0] in aliases:
-            parts[0] = aliases[parts[0]].rsplit(".", 1)[-1]
-            return ".".join(parts)
+            mapped = aliases[parts[0]]
+            if lang == "go":
+                # Keep full Go import path for rules like math/rand.Read vs crypto/rand.Read
+                return f"{mapped}.{'.'.join(parts[1:])}" if len(parts) > 1 else mapped
+            parts[0] = mapped.rsplit(sep, 1)[-1]
+            return sep.join(parts)
         return callee
 
-    def _match_rule(self, callee: str, rules: list[SourceRule]) -> SourceRule | None:
-        for rule in rules:
-            for pattern in rule.call_patterns:
-                if (
-                    callee == pattern
-                    or callee.endswith(f".{pattern}")
-                    or callee.endswith(f"::{pattern}")
-                ):
-                    return rule
+    def _match_rule(self, callee: str, rules: list[SourceRule], lang: str) -> SourceRule | None:
+        candidates = [callee]
+        if lang == "go" and "/" in callee:
+            # Allow matching either full path (math/rand.Read) or short pkg (sha256.Sum256)
+            candidates.append(callee.rsplit("/", 1)[-1])
+
+        for cand in candidates:
+            for rule in rules:
+                for pattern in rule.call_patterns:
+                    if (
+                        cand == pattern
+                        or cand.endswith(f".{pattern}")
+                        or cand.endswith(f"::{pattern}")
+                    ):
+                        return rule
         return None
+
+    def _inspect_rust_constant(
+        self,
+        node: tree_sitter.Node,
+        parent: tree_sitter.Node | None,
+        source: bytes,
+        lines: list[str],
+        rules: list[SourceRule],
+        location: str,
+        layer_digest: str | None,
+        findings: list[RawFinding],
+    ) -> None:
+        # Skip if this scoped_identifier is already the callee of a call_expression
+        if parent is not None and parent.type == "call_expression":
+            func_n = parent.child_by_field_name("function")
+            if func_n == node:
+                return
+        text = _node_text(node, source).strip()
+        tail = text.rsplit("::", 1)[-1]
+        if tail not in _RING_CONSTANT_PATTERNS:
+            return
+        rule = self._match_rule(text, rules, "rust")
+        if rule is None:
+            return
+        line_num = node.start_point[0] + 1
+        col_num = node.start_point[1] + 1
+        snippet = lines[line_num - 1].strip() if 1 <= line_num <= len(lines) else text
+        alg = "AES-128-GCM" if "AES_128_GCM" in text else rule.algorithm
+        findings.append(
+            RawFinding(
+                algorithm_hint=alg,
+                asset_type=AssetType.ALGORITHM,
+                occurrence=Occurrence(
+                    location=location,
+                    line=line_num,
+                    column=col_num,
+                    symbol=text,
+                    layer_digest=layer_digest,
+                    source_kind=SourceKind.SOURCE_AST,
+                    confidence=rule.confidence,
+                    snippet=snippet[:200],
+                    rule_id=rule.id,
+                ),
+            )
+        )
 
     def _inspect_call(
         self,
         node: tree_sitter.Node,
+        parent: tree_sitter.Node | None,
         source: bytes,
         lines: list[str],
         lang: str,
@@ -403,8 +570,8 @@ class SourceASTScanner:
             return
 
         raw_callee = _node_text(func_node, source).strip()
-        callee = self._normalize_callee(raw_callee, aliases)
-        rule = self._match_rule(callee, rules)
+        callee = self._normalize_callee(raw_callee, aliases, lang)
+        rule = self._match_rule(callee, rules, lang)
         if rule is None:
             return
 
@@ -416,6 +583,7 @@ class SourceASTScanner:
         algorithm_hint = rule.algorithm
         key_size: int | None = None
         mode: str | None = None
+        curve: str | None = None
 
         if algorithm_hint == "DYNAMIC_FROM_ARG":
             arg_val: Any = None
@@ -431,8 +599,13 @@ class SourceASTScanner:
                 length_val = arg_val.get("length") or arg_val.get("modulusLength")
                 if isinstance(length_val, int):
                     key_size = length_val
+                curve_val = arg_val.get("namedCurve")
+                if isinstance(curve_val, str) and curve_val:
+                    curve = curve_val
             elif isinstance(arg_val, str) and arg_val:
                 algorithm_hint = f"{rule.prefix}{arg_val}" if rule.prefix else arg_val
+            elif rule.default_algorithm:
+                algorithm_hint = rule.default_algorithm
             else:
                 return
         elif rule.prefix and rule.arg_index is not None and rule.arg_index < len(pos_args):
@@ -449,21 +622,34 @@ class SourceASTScanner:
             val = pos_args[rule.key_size_pos]
             if isinstance(val, int):
                 key_size = val
-        if key_size is None:
-            for arg in pos_args:
-                if isinstance(arg, dict) and isinstance(arg.get("modulusLength"), int):
+
+        for arg in pos_args:
+            if isinstance(arg, dict):
+                if key_size is None and isinstance(arg.get("modulusLength"), int):
                     key_size = int(arg["modulusLength"])
-                    break
+                if curve is None and isinstance(arg.get("namedCurve"), str):
+                    curve = str(arg["namedCurve"])
 
-        if lang == "python" and algorithm_hint == "AES":
-            mode = _extract_python_mode(snippet)
+        if lang == "python":
+            call_text = _node_text(node, source)
+            if algorithm_hint == "AES":
+                mode = _extract_python_mode(call_text)
+                if mode is None and parent is not None:
+                    # Check enclosing Cipher(...) call across multiple lines
+                    anc: tree_sitter.Node | None = parent
+                    while anc is not None and anc.type not in ("call", "module"):
+                        anc = anc.parent
+                    if anc is not None and anc.type == "call":
+                        mode = _extract_python_mode(_node_text(anc, source))
+            elif rule.id == "py-cryptography-ec-keygen":
+                curve = _extract_python_curve(call_text)
 
-        # Refine Rust Aes128Gcm vs Aes256Gcm
-        if "Aes128Gcm" in callee:
+        # Refine specific callees
+        if "Aes128Gcm" in callee or "AES_128_GCM" in callee:
             algorithm_hint = "AES-128-GCM"
-        elif "Aes256Gcm" in callee:
+        elif "Aes256Gcm" in callee or "AES_256_GCM" in callee:
             algorithm_hint = "AES-256-GCM"
-        elif "mlkem1024" in callee.lower():
+        elif "mlkem1024" in callee.lower() or "MlKem1024" in callee:
             algorithm_hint = "ML-KEM-1024"
         elif "sha256.New224" in callee:
             algorithm_hint = "SHA-224"
@@ -480,6 +666,7 @@ class SourceASTScanner:
                 asset_type=AssetType.ALGORITHM,
                 key_size=key_size,
                 mode=mode,
+                curve=curve,
                 occurrence=Occurrence(
                     location=location,
                     line=line_num,

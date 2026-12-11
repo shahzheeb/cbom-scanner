@@ -68,9 +68,16 @@ rules:
 
   - id: py-cryptography-rsa-keygen
     algorithm: RSA
-    call_patterns: ["rsa.generate_private_key", "RSA.generate"]
+    call_patterns: ["rsa.generate_private_key"]
     key_size_arg: "key_size"
     key_size_pos: 1
+    confidence: high
+
+  - id: py-pycryptodome-rsa-keygen
+    algorithm: RSA
+    call_patterns: ["RSA.generate"]
+    key_size_arg: "bits"
+    key_size_pos: 0
     confidence: high
 
   - id: py-cryptography-ec-keygen
@@ -144,13 +151,15 @@ rules:
     confidence: medium
 
   - id: py-oqs-kem
-    algorithm: ML-KEM-768
+    algorithm: DYNAMIC_FROM_ARG
+    default_algorithm: ML-KEM-768
     call_patterns: ["oqs.KeyEncapsulation", "KeyEncapsulation"]
     arg_index: 0
     confidence: high
 
   - id: py-oqs-sig
-    algorithm: ML-DSA-65
-    call_patterns: ["oqs.Signature", "Signature"]
+    algorithm: DYNAMIC_FROM_ARG
+    default_algorithm: ML-DSA-65
+    call_patterns: ["oqs.Signature"]
     arg_index: 0
     confidence: high

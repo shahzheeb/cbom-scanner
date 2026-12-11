@@ -8,6 +8,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from cbom_scanner import __version__
+
 
 class Confidence(StrEnum):
     """Detection confidence level."""
@@ -147,7 +149,7 @@ class ScanResult(BaseModel):
     target: str
     target_type: str
     scanned_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
-    scanner_version: str = "0.1.0"
+    scanner_version: str = __version__
     assets: list[CryptoAsset] = Field(default_factory=list)
     errors: list[str] = Field(default_factory=list)
     stats: dict[str, int] = Field(default_factory=dict)

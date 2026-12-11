@@ -5,9 +5,10 @@ from __future__ import annotations
 from typing import Any
 
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
-from cbom_scanner.models import PolicyEvaluation, RiskLevel, ScanResult
+from cbom_scanner.models import PolicyEvaluation, PolicySeverity, RiskLevel, ScanResult
 
 _RISK_STYLE: dict[RiskLevel, str] = {
     RiskLevel.BROKEN: "bold red",
@@ -15,6 +16,12 @@ _RISK_STYLE: dict[RiskLevel, str] = {
     RiskLevel.QUANTUM_VULNERABLE: "cyan",
     RiskLevel.QUANTUM_SAFE: "green",
     RiskLevel.UNKNOWN: "dim",
+}
+
+_POLICY_SEV_STYLE: dict[PolicySeverity, str] = {
+    PolicySeverity.FAIL: "bold red",
+    PolicySeverity.WARN: "yellow",
+    PolicySeverity.INFO: "cyan",
 }
 
 
@@ -25,7 +32,7 @@ def render_scan_table(
 ) -> None:
     """Print a Rich summary table of discovered cryptographic assets."""
     table = Table(
-        title=f"CBOM Inventory — {result.target} ({result.target_type})",
+        title=f"CBOM Inventory — {escape(result.target)} ({escape(result.target_type)})",
         show_lines=False,
     )
     table.add_column("Asset", style="bold")
@@ -36,7 +43,7 @@ def render_scan_table(
     table.add_column("Risk")
     table.add_column("Conf.")
     table.add_column("Occ.", justify="right")
-    table.add_column("Sample Location")
+    table.add_column("Sample Location", overflow="fold")
 
     for asset in result.assets:
         style = _RISK_STYLE.get(asset.risk_level, "")
@@ -60,7 +67,7 @@ def render_scan_table(
             else "-"
         )
         table.add_row(
-            asset.name,
+            escape(asset.name),
             asset.asset_type.value,
             asset.primitive.value if asset.primitive else "-",
             cbits,
@@ -68,7 +75,7 @@ def render_scan_table(
             f"[{style}]{asset.risk_level.value}[/{style}]",
             asset.confidence.value,
             str(len(asset.occurrences)),
-            sample_loc,
+            escape(sample_loc),
         )
 
     console.print(table)
@@ -77,7 +84,8 @@ def render_scan_table(
         f"[red]broken={result.stats.get('broken', 0)}[/red] "
         f"[yellow]weak={result.stats.get('weak', 0)}[/yellow] "
         f"[cyan]quantum_vulnerable={result.stats.get('quantum_vulnerable', 0)}[/cyan] "
-        f"[green]quantum_safe={result.stats.get('quantum_safe', 0)}[/green]"
+        f"[green]quantum_safe={result.stats.get('quantum_safe', 0)}[/green] "
+        f"[dim]unknown={result.stats.get('unknown', 0)}[/dim]"
     )
 
     if policy_eval is not None:
@@ -89,7 +97,7 @@ def render_policy_evaluation(policy_eval: PolicyEvaluation, console: Console) ->
     status = (
         "[bold green]PASSED[/bold green]" if policy_eval.passed else "[bold red]FAILED[/bold red]"
     )
-    console.print(f"\nPolicy '{policy_eval.policy_name}': {status}")
+    console.print(f"\nPolicy '{escape(policy_eval.policy_name)}': {status}")
     if not policy_eval.violations:
         return
 
@@ -100,13 +108,13 @@ def render_policy_evaluation(policy_eval: PolicyEvaluation, console: Console) ->
     ptable.add_column("Risk")
     ptable.add_column("Description")
     for v in policy_eval.violations:
-        sev_style = "bold red" if v.severity.value == "fail" else "yellow"
+        sev_style = _POLICY_SEV_STYLE.get(v.severity, "dim")
         ptable.add_row(
             f"[{sev_style}]{v.severity.value}[/{sev_style}]",
-            v.rule_id,
-            v.asset_name,
+            escape(v.rule_id),
+            escape(v.asset_name),
             v.risk_level.value,
-            v.description,
+            escape(v.description),
         )
     console.print(ptable)
 
@@ -122,21 +130,21 @@ def render_diff_table(diff_data: dict[str, Any], console: Console) -> None:
     for item in diff_data["added"]:
         table.add_row(
             "[green]+ added[/green]",
-            item["name"],
-            item["risk_level"],
+            escape(str(item["name"])),
+            str(item["risk_level"]),
             str(item["occurrences"]),
         )
     for item in diff_data["removed"]:
         table.add_row(
             "[red]- removed[/red]",
-            item["name"],
-            item["risk_level"],
+            escape(str(item["name"])),
+            str(item["risk_level"]),
             str(item["occurrences"]),
         )
     for item in diff_data["changed"]:
         table.add_row(
             "[yellow]~ changed[/yellow]",
-            item["name"],
+            escape(str(item["name"])),
             f"{item['old_risk']} -> {item['new_risk']}",
             f"{item['old_occurrences']} -> {item['new_occurrences']}",
         )

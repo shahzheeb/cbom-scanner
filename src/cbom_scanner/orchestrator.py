@@ -19,7 +19,7 @@ from cbom_scanner.scanners.manifests import ManifestScanner
 from cbom_scanner.scanners.oci_container import OCIContainerScanner, is_container_tarball
 from cbom_scanner.scanners.source_ast import SourceASTScanner
 
-DEFAULT_EXCLUDES: frozenset[str] = frozenset(
+DEFAULT_EXCLUDE_DIRS: frozenset[str] = frozenset(
     {
         ".git",
         ".hg",
@@ -36,6 +36,58 @@ DEFAULT_EXCLUDES: frozenset[str] = frozenset(
         "build",
     }
 )
+
+_FILE_PATH_EXTENSIONS: frozenset[str] = frozenset(
+    {
+        ".py",
+        ".js",
+        ".mjs",
+        ".cjs",
+        ".jsx",
+        ".ts",
+        ".mts",
+        ".cts",
+        ".tsx",
+        ".go",
+        ".rs",
+        ".tar",
+        ".gz",
+        ".tgz",
+        ".pem",
+        ".crt",
+        ".cer",
+        ".der",
+        ".conf",
+        ".cnf",
+        ".cfg",
+        ".yaml",
+        ".yml",
+        ".json",
+        ".toml",
+        ".txt",
+        ".lock",
+        ".mod",
+        ".so",
+        ".dylib",
+        ".dll",
+        ".exe",
+        ".bin",
+        ".out",
+        ".o",
+        ".node",
+    }
+)
+
+
+def _looks_like_local_path(target: str) -> bool:
+    if target.startswith(("/", "./", "../", "~/", ".\\", "\\")):
+        return True
+    if len(target) >= 3 and target[1] == ":" and target[2] in ("/", "\\"):
+        return True
+    p = Path(target)
+    if p.suffix.lower() in _FILE_PATH_EXTENSIONS and ":" not in target:
+        return True
+    return bool(":" not in target and p.parent != Path(".") and p.parent.exists())
 
 
 class ScanOrchestrator:
@@ -69,25 +121,35 @@ class ScanOrchestrator:
             findings.extend(self.binary_scanner.scan_file(path, context))
         return findings
 
-    def _is_excluded(self, rel_path: str, name: str, excludes: list[str]) -> bool:
-        if name in DEFAULT_EXCLUDES:
-            return True
+    def _safe_scan_file(
+        self, path: Path, context: ScanContext | None
+    ) -> tuple[list[RawFinding], str | None]:
+        try:
+            return self.scan_file(path, context), None
+        except Exception as exc:
+            return [], f"Error scanning {path}: {exc}"
+
+    def _matches_user_exclude(self, rel_path: str, name: str, excludes: list[str]) -> bool:
         return any(fnmatch.fnmatch(rel_path, pat) or fnmatch.fnmatch(name, pat) for pat in excludes)
+
+    def _is_dir_excluded(self, rel_path: str, name: str, excludes: list[str]) -> bool:
+        if name in DEFAULT_EXCLUDE_DIRS:
+            return True
+        return self._matches_user_exclude(rel_path, name, excludes)
 
     def _collect_files(self, root: Path, excludes: list[str]) -> list[Path]:
         files: list[Path] = []
         for dirpath, dirnames, filenames in os.walk(root):
             cur = Path(dirpath)
             rel_dir = cur.relative_to(root).as_posix()
-            # Prune excluded directories in-place
             dirnames[:] = [
                 d
                 for d in sorted(dirnames)
-                if not self._is_excluded(f"{rel_dir}/{d}" if rel_dir != "." else d, d, excludes)
+                if not self._is_dir_excluded(f"{rel_dir}/{d}" if rel_dir != "." else d, d, excludes)
             ]
             for fname in sorted(filenames):
                 rel_file = f"{rel_dir}/{fname}" if rel_dir != "." else fname
-                if not self._is_excluded(rel_file, fname, excludes):
+                if not self._matches_user_exclude(rel_file, fname, excludes):
                     files.append(cur / fname)
         return files
 
@@ -104,6 +166,12 @@ class ScanOrchestrator:
         errors: list[str] = []
         files_scanned = 0
 
+        def _container_exclude(rel_path: str) -> bool:
+            if not exclude_patterns:
+                return False
+            name = Path(rel_path).name
+            return self._matches_user_exclude(rel_path, name, exclude_patterns)
+
         if path.exists():
             if path.is_dir():
                 target_type = "directory"
@@ -112,29 +180,47 @@ class ScanOrchestrator:
                 ctx = ScanContext(root_dir=path)
                 if self.max_workers > 1 and len(files) > 8:
                     with ThreadPoolExecutor(max_workers=self.max_workers) as pool:
-                        for batch in pool.map(lambda f: self.scan_file(f, ctx), files):
+                        for batch, err in pool.map(lambda f: self._safe_scan_file(f, ctx), files):
                             raw_findings.extend(batch)
+                            if err:
+                                errors.append(err)
                 else:
                     for f in files:
-                        raw_findings.extend(self.scan_file(f, ctx))
+                        batch, err = self._safe_scan_file(f, ctx)
+                        raw_findings.extend(batch)
+                        if err:
+                            errors.append(err)
             elif is_container_tarball(path):
                 target_type = "oci_tarball"
                 files_scanned = 1
                 try:
-                    raw_findings.extend(self.oci_scanner.scan_tarball(path, self.scan_file))
+                    raw_findings.extend(
+                        self.oci_scanner.scan_tarball(
+                            path, self.scan_file, exclude_cb=_container_exclude
+                        )
+                    )
                 except Exception as exc:
                     errors.append(str(exc))
             else:
                 target_type = "file"
                 files_scanned = 1
                 ctx = ScanContext(root_dir=path.parent)
-                raw_findings.extend(self.scan_file(path, ctx))
+                batch, err = self._safe_scan_file(path, ctx)
+                raw_findings.extend(batch)
+                if err:
+                    errors.append(err)
+        elif _looks_like_local_path(target):
+            target_type = "missing"
+            errors.append(f"Target path not found: {target}")
         else:
             target_type = "container_image"
             try:
                 raw_findings.extend(
                     self.oci_scanner.export_and_scan_image_ref(
-                        target, self.scan_file, allow_pull=allow_pull
+                        target,
+                        self.scan_file,
+                        allow_pull=allow_pull,
+                        exclude_cb=_container_exclude,
                     )
                 )
             except Exception as exc:
@@ -151,6 +237,7 @@ class ScanOrchestrator:
                 1 for a in assets if a.risk_level.value == "quantum_vulnerable"
             ),
             "quantum_safe": sum(1 for a in assets if a.risk_level.value == "quantum_safe"),
+            "unknown": sum(1 for a in assets if a.risk_level.value == "unknown"),
         }
 
         return ScanResult(

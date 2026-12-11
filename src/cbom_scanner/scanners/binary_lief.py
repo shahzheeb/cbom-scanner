@@ -11,6 +11,8 @@ from cbom_scanner.models import AssetType, Confidence, Occurrence, RawFinding, S
 from cbom_scanner.rules_loader import RuleBundle
 from cbom_scanner.scanners.base import ScanContext
 
+DEFAULT_MAX_BINARY_BYTES = 50 * 1024 * 1024  # 50 MiB
+
 _BINARY_MAGICS: tuple[bytes, ...] = (
     b"\x7fELF",  # ELF
     b"MZ",  # PE / DOS
@@ -22,14 +24,15 @@ _BINARY_MAGICS: tuple[bytes, ...] = (
     b"\xbe\xba\xfe\xca",
 )
 
-_BINARY_EXTS: frozenset[str] = frozenset(
-    {".so", ".dylib", ".dll", ".exe", ".bin", ".out", ".o", ".node"}
-)
+_GO_MARKERS: tuple[bytes, ...] = (b"Go buildinf:", b"go.buildid", b"runtime.main")
 
 
-def _is_candidate_binary(path: Path) -> bool:
+def _is_candidate_binary(path: Path, max_bytes: int = DEFAULT_MAX_BINARY_BYTES) -> bool:
     try:
-        if not path.is_file() or path.stat().st_size < 64:
+        if not path.is_file():
+            return False
+        size = path.stat().st_size
+        if size < 64 or size > max_bytes:
             return False
         with path.open("rb") as fh:
             head = fh.read(4)
@@ -75,11 +78,14 @@ def _collect_symbols(binary: lief.Binary) -> list[str]:
     return syms
 
 
-def _collect_ro_sections(binary: lief.Binary) -> list[tuple[int, bytes]]:
+def _collect_ro_sections(binary: lief.Binary) -> tuple[list[tuple[int, bytes]], bool]:
     chunks: list[tuple[int, bytes]] = []
+    has_go_section = False
     try:
         for sec in binary.sections:
             name = (getattr(sec, "name", "") or "").lower()
+            if "gopclntab" in name or "go.buildid" in name:
+                has_go_section = True
             if any(k in name for k in ("rodata", "rdata", "const", "cstring", "data", "gopclntab")):
                 raw = bytes(sec.content)
                 if raw:
@@ -87,14 +93,20 @@ def _collect_ro_sections(binary: lief.Binary) -> list[tuple[int, bytes]]:
                     chunks.append((offset, raw))
     except Exception:
         pass
-    return chunks
+    return chunks, has_go_section
 
 
 class BinaryLIEFScanner:
     """Inspects native ELF, PE, and Mach-O binaries via LIEF and byte signatures."""
 
-    def __init__(self, rules: RuleBundle) -> None:
+    def __init__(
+        self,
+        rules: RuleBundle,
+        max_binary_bytes: int = DEFAULT_MAX_BINARY_BYTES,
+    ) -> None:
+        lief.logging.disable()
         self._rules = rules
+        self._max_binary_bytes = max_binary_bytes
         self._oid_bytes: list[tuple[str, str, bytes]] = []
         for oid_rule in rules.binary_signatures.oids:
             try:
@@ -114,17 +126,14 @@ class BinaryLIEFScanner:
                 continue
 
     def supports_file(self, path: Path) -> bool:
-        """Return True if file has native binary magic bytes or known binary extension."""
-        if path.suffix.lower() in _BINARY_EXTS or not path.suffix:
-            return _is_candidate_binary(path)
-        return _is_candidate_binary(path)
+        """Return True if file has native binary magic bytes within size limits."""
+        return _is_candidate_binary(path, self._max_binary_bytes)
 
     def scan_file(self, path: Path, context: ScanContext | None = None) -> list[RawFinding]:
         """Parse binary with LIEF and extract libraries, symbols, OIDs, and byte constants."""
-        if not _is_candidate_binary(path):
+        if not self.supports_file(path):
             return []
 
-        lief.logging.disable()
         try:
             parsed = lief.parse(str(path))
         except Exception:
@@ -140,6 +149,7 @@ class BinaryLIEFScanner:
         seen_libs: set[str] = set()
         seen_syms: set[tuple[str, str]] = set()
         section_blobs: list[tuple[int, bytes]] = []
+        is_go_binary = False
 
         for binary in _iter_macho_binaries(parsed):
             for lib in _collect_libraries(binary):
@@ -187,7 +197,9 @@ class BinaryLIEFScanner:
                             )
                         )
 
-            section_blobs.extend(_collect_ro_sections(binary))
+            chunks, sec_go = _collect_ro_sections(binary)
+            section_blobs.extend(chunks)
+            is_go_binary = is_go_binary or sec_go
 
         # Fallback to full file bytes if section extraction yielded nothing
         if not section_blobs:
@@ -196,6 +208,11 @@ class BinaryLIEFScanner:
                 section_blobs = [(0, raw_bytes)]
             except OSError:
                 section_blobs = []
+
+        if not is_go_binary:
+            is_go_binary = any(
+                marker in blob for _, blob in section_blobs for marker in _GO_MARKERS
+            )
 
         # Stripped-binary scan: ASN.1 DER OIDs, crypto constants, and embedded symbol strings
         seen_oids: set[str] = set()
@@ -248,13 +265,15 @@ class BinaryLIEFScanner:
                         )
                     )
 
-            # Embedded package/symbol string fallback (especially useful for stripped Go/Rust)
+            # Embedded package/symbol string fallback (Go paths gated on Go binary markers)
             for sym_rule in sigs.symbols:
                 if sym_rule.pattern in seen_embedded_syms:
                     continue
                 if any(k[0] == sym_rule.algorithm and k[1] == sym_rule.pattern for k in seen_syms):
                     continue
                 if len(sym_rule.pattern) < 6:
+                    continue
+                if sym_rule.pattern.startswith("crypto/") and not is_go_binary:
                     continue
                 pos = blob.find(sym_rule.pattern.encode("ascii"))
                 if pos != -1:

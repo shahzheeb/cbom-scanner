@@ -160,12 +160,12 @@ byte_constants:
   - id: sha256-k-le
     description: "SHA-256 round constants K[0..3] (little-endian)"
     algorithm: SHA-256
-    hex: "982f8a4291443771cfefb5e9a5dba539"
+    hex: "982f8a4291443771cffbc0b5a5dbb5e9"
     confidence: medium
   - id: sha256-k-be
     description: "SHA-256 round constants K[0..3] (big-endian)"
     algorithm: SHA-256
-    hex: "428a2f9871374491b5c0fbcf"
+    hex: "428a2f9871374491b5c0fbcfe9b5dba5"
     confidence: medium
   - id: chacha20-sigma
     description: "ChaCha20 sigma constant 'expand 32-byte k'"
@@ -175,5 +175,15 @@ byte_constants:
   - id: md5-t-le
     description: "MD5 sine constants T[0..3] (little-endian)"
     algorithm: MD5
-    hex: "78a46ad756b7c7e8db702024eecebd"
+    hex: "78a46ad756b7c7e8db702024eecebdc1"
+    confidence: medium
+  - id: sha1-h-le
+    description: "SHA-1 initial state H[0..3] (little-endian)"
+    algorithm: SHA-1
+    hex: "0123456789abcdeffedcba9876543210"
+    confidence: medium
+  - id: curve25519-p-le
+    description: "Curve25519 prime 2^255 - 19 (little-endian)"
+    algorithm: X25519
+    hex: "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
     confidence: medium
