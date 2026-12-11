@@ -77,3 +77,15 @@ Each scanner/rule assigns a confidence score per occurrence, and the aggregator 
   - **`broken`**: Certificate signature uses `MD5` or `SHA-1`, or RSA public key is `< 2048` bits.
   - **`quantum_vulnerable`**: Public key uses `RSA` (`>= 2048`), `EC`, `DSA`, `Ed25519`, or `Ed448`.
   - **`unknown`**: Any other unrecognized public key type.
+
+## Built-in Policies
+
+Policies can be passed to `cbom-scanner scan --policy <name|path>` or `cbom-scanner check <cbom.json> --policy <name|path>` (any `fail` violation exits with code `2` for CI gating):
+
+| Policy Preset | Fails On (`severity: fail`) | Warns On (`severity: warn`) | Use Case |
+| --- | --- | --- | --- |
+| **`baseline`** ([baseline.yaml](src/cbom_scanner/rules/policies/baseline.yaml)) | `broken` (`no-broken-crypto`) | `weak` (`warn-weak-crypto`) | Default hygiene gate — blocks broken crypto (`MD5`, `SHA-1`, `DES`, `3DES`, `RC4`, `ECB`, `RSA < 2048`, `TLS 1.0`/`1.1`) |
+| **`strict`** ([strict.yaml](src/cbom_scanner/rules/policies/strict.yaml)) | `broken`, `weak` (`no-broken-crypto`, `no-weak-crypto`) | `< 128` classical bits (`min-128-bit-security`), `quantum_vulnerable` (`warn-quantum-vulnerable`) | Strict classical security + PQC migration visibility |
+| **`pqc-ready`** ([pqc-ready.yaml](src/cbom_scanner/rules/policies/pqc-ready.yaml)) | `broken`, `weak`, `quantum_vulnerable` (`require-pqc-safe`) | — | Post-quantum compliance gate — fails if any quantum-vulnerable asymmetric algorithm (`RSA`, `ECDSA`, `ECDH`, `Ed25519`, `X25519`, classical certs/TLS) is present |
+
+You can also enforce ad-hoc thresholds with `--fail-on <broken|weak|quantum_vulnerable|...>` or pass a custom YAML policy file path to `--policy`.
