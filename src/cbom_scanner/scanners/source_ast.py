@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -178,9 +179,21 @@ class SourceASTScanner:
 
     def __init__(self, rules: RuleBundle) -> None:
         self._rules = rules
-        self._parsers: dict[str, tree_sitter.Parser] = {
-            lang: tree_sitter.Parser(ts_lang) for lang, ts_lang in _LANGUAGES.items()
-        }
+        self._thread_local = threading.local()
+
+    def _get_parser(self, lang: str) -> tree_sitter.Parser | None:
+        ts_lang = _LANGUAGES.get(lang)
+        if ts_lang is None:
+            return None
+        parsers: dict[str, tree_sitter.Parser] | None = getattr(self._thread_local, "parsers", None)
+        if parsers is None:
+            parsers = {}
+            self._thread_local.parsers = parsers
+        parser = parsers.get(lang)
+        if parser is None:
+            parser = tree_sitter.Parser(ts_lang)
+            parsers[lang] = parser
+        return parser
 
     def supports_file(self, path: Path) -> bool:
         """Return True if the file extension is a supported source language."""
@@ -217,7 +230,7 @@ class SourceASTScanner:
         context: ScanContext | None = None,
     ) -> list[RawFinding]:
         """Parse source bytes for a given language and extract cryptographic findings."""
-        parser = self._parsers.get(lang)
+        parser = self._get_parser(lang)
         if parser is None:
             return []
 

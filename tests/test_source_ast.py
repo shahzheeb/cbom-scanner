@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from cbom_scanner.catalog import AlgorithmCatalog
+from cbom_scanner.orchestrator import ScanOrchestrator
 from cbom_scanner.rules_loader import load_rules
 from cbom_scanner.scanners.source_ast import SourceASTScanner
 
@@ -112,3 +115,17 @@ fn encrypt() {
     assert "SHA-256" in ids
     assert "RSA-2048" in ids
     assert "ML-KEM-768" in ids
+
+
+def test_parallel_directory_scan_thread_safety(tmp_path: Path) -> None:
+    for idx in range(16):
+        (tmp_path / f"mod_{idx}.py").write_text(
+            "import hashlib\nhashlib.sha256(b'hello')\n", encoding="utf-8"
+        )
+
+    orchestrator = ScanOrchestrator(max_workers=4)
+    result = orchestrator.scan(str(tmp_path))
+    assert not result.errors
+    by_id = {a.canonical_id: a for a in result.assets}
+    assert "SHA-256" in by_id
+    assert len(by_id["SHA-256"].occurrences) == 16
