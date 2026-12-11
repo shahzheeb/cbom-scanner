@@ -27,6 +27,13 @@ uv run cbom-scanner scan ./path/to/repo --output cbom.json
 # Scan a binary or OCI/Docker tarball with Rich table output and strict policy check
 uv run cbom-scanner scan ./image.tar --format table --policy strict
 
+# Scan a local Docker image (already present in Docker/Podman/Rancher Desktop) without pulling
+uv run cbom-scanner scan student-api:latest --no-pull --format table
+
+# Scan a remote Docker/OCI image (pulls via docker/podman/skopeo if not cached locally)
+uv run cbom-scanner scan nginx:alpine --format table
+uv run cbom-scanner scan ghcr.io/org/app:v1.0.0 --output cbom.json
+
 # Export SARIF for CI code scanning
 uv run cbom-scanner scan ./path/to/repo --format sarif --output cbom.sarif
 

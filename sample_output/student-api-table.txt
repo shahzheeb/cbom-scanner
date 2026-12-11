@@ -1,0 +1,536 @@
+                                           CBOM Inventory — student-api:latest (container_image)                                            
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Asset                    ┃ Type        ┃ Primitive     ┃ Bits ┃ NIST PQC ┃ Risk               ┃ Conf.  ┃ Occ. ┃ Sample Location          ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ 3DES                     │ algorithm   │ block-cipher  │  112 │        0 │ broken             │ high   │    2 │ oci://student-api:lates… │
+│ AES                      │ algorithm   │ block-cipher  │  128 │        1 │ quantum_safe       │ medium │    2 │ oci://student-api:lates… │
+│ AES-128-ECB              │ algorithm   │ block-cipher  │  128 │        1 │ broken             │ high   │    2 │ oci://student-api:lates… │
+│ AES-128-GCM              │ algorithm   │ ae            │  128 │        1 │ quantum_safe       │ high   │    2 │ oci://student-api:lates… │
+│ AES-256-CBC              │ algorithm   │ block-cipher  │  256 │        5 │ weak               │ high   │    2 │ oci://student-api:lates… │
+│ AES-256-GCM              │ algorithm   │ ae            │  256 │        5 │ quantum_safe       │ high   │    8 │ oci://student-api:lates… │
+│ ChaCha20                 │ algorithm   │ stream-cipher │  256 │        5 │ quantum_safe       │ medium │    1 │ oci://student-api:lates… │
+│ ChaCha20-Poly1305        │ algorithm   │ ae            │  256 │        5 │ quantum_safe       │ high   │    3 │ oci://student-api:lates… │
+│ CSPRNG                   │ algorithm   │ drbg          │  256 │        5 │ quantum_safe       │ high   │   17 │ oci://student-api:lates… │
+│ ECDSA-P256               │ algorithm   │ signature     │  128 │        0 │ quantum_vulnerable │ high   │   10 │ oci://student-api:lates… │
+│ Ed25519                  │ algorithm   │ signature     │  128 │        0 │ quantum_vulnerable │ high   │    2 │ oci://student-api:lates… │
+│ HMAC                     │ algorithm   │ mac           │  128 │        1 │ quantum_safe       │ high   │    6 │ oci://student-api:lates… │
+│ HMAC-SHA1                │ algorithm   │ mac           │  160 │        1 │ weak               │ high   │    2 │ oci://student-api:lates… │
+│ HMAC-SHA256              │ algorithm   │ mac           │  256 │        5 │ quantum_safe       │ high   │    2 │ oci://student-api:lates… │
+│ MD5                      │ algorithm   │ hash          │    0 │        0 │ broken             │ high   │   13 │ oci://student-api:lates… │
+│ ML-DSA-65                │ algorithm   │ signature     │  192 │        3 │ quantum_safe       │ high   │    1 │ oci://student-api:lates… │
+│ ML-KEM-768               │ algorithm   │ kem           │  192 │        3 │ quantum_safe       │ high   │    1 │ oci://student-api:lates… │
+│ Non-Cryptographic PRNG   │ algorithm   │ drbg          │    0 │        0 │ broken             │ medium │   53 │ oci://student-api:lates… │
+│ RC4                      │ algorithm   │ stream-cipher │    0 │        0 │ broken             │ high   │    2 │ oci://student-api:lates… │
+│ RSA                      │ algorithm   │ pke           │  112 │        0 │ quantum_vulnerable │ high   │   16 │ oci://student-api:lates… │
+│ SHA-1                    │ algorithm   │ hash          │    0 │        0 │ broken             │ high   │   18 │ oci://student-api:lates… │
+│ SHA-256                  │ algorithm   │ hash          │  128 │        2 │ quantum_safe       │ high   │   18 │ oci://student-api:lates… │
+│ SHA-512                  │ algorithm   │ hash          │  256 │        5 │ quantum_safe       │ high   │    5 │ oci://student-api:lates… │
+│ SHAKE256                 │ algorithm   │ -             │    - │        - │ unknown            │ high   │    1 │ oci://student-api:lates… │
+│ TLS 1.2                  │ algorithm   │ -             │  128 │        0 │ quantum_vulnerable │ medium │    2 │ oci://student-api:lates… │
+│ TLS 1.3                  │ algorithm   │ -             │  128 │        0 │ quantum_vulnerable │ medium │    2 │ oci://student-api:lates… │
+│ X25519                   │ algorithm   │ key-agree     │  128 │        0 │ quantum_vulnerable │ high   │    2 │ oci://student-api:lates… │
+│ CN=DigiCert TLS ECC P384 │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root G5,O=DigiCert\,     │             │               │      │          │                    │        │      │                          │
+│ Inc.,C=US                │             │               │      │          │                    │        │      │                          │
+│ CN=Entrust Root          │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certification Authority  │             │               │      │          │                    │        │      │                          │
+│ - EC1,OU=(c) 2012        │             │               │      │          │                    │        │      │                          │
+│ Entrust\, Inc. - for     │             │               │      │          │                    │        │      │                          │
+│ authorized use           │             │               │      │          │                    │        │      │                          │
+│ only,OU=See              │             │               │      │          │                    │        │      │                          │
+│ www.entrust.net/legal-t… │             │               │      │          │                    │        │      │                          │
+│ Inc.,C=US                │             │               │      │          │                    │        │      │                          │
+│ CN=AffirmTrust           │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Commercial,O=AffirmTrus… │             │               │      │          │                    │        │      │                          │
+│ CN=D-TRUST BR Root CA 2  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ 2023,O=D-Trust GmbH,C=DE │             │               │      │          │                    │        │      │                          │
+│ CN=TrustAsia TLS RSA     │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root CA,O=TrustAsia      │             │               │      │          │                    │        │      │                          │
+│ Technologies\, Inc.,C=CN │             │               │      │          │                    │        │      │                          │
+│ CN=D-TRUST EV Root CA 1  │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ 2020,O=D-Trust GmbH,C=DE │             │               │      │          │                    │        │      │                          │
+│ CN=AffirmTrust           │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ Networking,O=AffirmTrus… │             │               │      │          │                    │        │      │                          │
+│ CN=COMODO Certification  │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ Authority,O=COMODO CA    │             │               │      │          │                    │        │      │                          │
+│ Limited,L=Salford,ST=Gr… │             │               │      │          │                    │        │      │                          │
+│ Manchester,C=GB          │             │               │      │          │                    │        │      │                          │
+│ CN=emSign Root CA -      │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ C1,O=eMudhra             │             │               │      │          │                    │        │      │                          │
+│ Inc,OU=emSign PKI,C=US   │             │               │      │          │                    │        │      │                          │
+│ CN=COMODO ECC            │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Authority,O=COMODO CA    │             │               │      │          │                    │        │      │                          │
+│ Limited,L=Salford,ST=Gr… │             │               │      │          │                    │        │      │                          │
+│ Manchester,C=GB          │             │               │      │          │                    │        │      │                          │
+│ CN=GlobalSign,O=GlobalS… │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ ECC Root CA - R5         │             │               │      │          │                    │        │      │                          │
+│ CN=Amazon Root CA        │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ 3,O=Amazon,C=US          │             │               │      │          │                    │        │      │                          │
+│ CN=QuoVadis Root CA      │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ 3,O=QuoVadis             │             │               │      │          │                    │        │      │                          │
+│ Limited,C=BM             │             │               │      │          │                    │        │      │                          │
+│ CN=SwissSign RSA TLS     │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root CA 2022 -           │             │               │      │          │                    │        │      │                          │
+│ 1,O=SwissSign AG,C=CH    │             │               │      │          │                    │        │      │                          │
+│ CN=Amazon Root CA        │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ 2,O=Amazon,C=US          │             │               │      │          │                    │        │      │                          │
+│ CN=SSL.com EV Root       │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certification Authority  │             │               │      │          │                    │        │      │                          │
+│ ECC,O=SSL                │             │               │      │          │                    │        │      │                          │
+│ Corporation,L=Houston,S… │             │               │      │          │                    │        │      │                          │
+│ CN=Telia Root CA         │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ v2,O=Telia Finland       │             │               │      │          │                    │        │      │                          │
+│ Oyj,C=FI                 │             │               │      │          │                    │        │      │                          │
+│ CN=Izenpe.com,O=IZENPE   │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ S.A.,C=ES                │             │               │      │          │                    │        │      │                          │
+│ CN=GlobalSign,O=GlobalS… │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root CA - R6             │             │               │      │          │                    │        │      │                          │
+│ CN=Starfield Root        │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certificate Authority -  │             │               │      │          │                    │        │      │                          │
+│ G2,O=Starfield           │             │               │      │          │                    │        │      │                          │
+│ Technologies\,           │             │               │      │          │                    │        │      │                          │
+│ Inc.,L=Scottsdale,ST=Ar… │             │               │      │          │                    │        │      │                          │
+│ CN=TunTrust Root         │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA,O=Agence Nationale de │             │               │      │          │                    │        │      │                          │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Electronique,C=TN        │             │               │      │          │                    │        │      │                          │
+│ CN=SSL.com EV Root       │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certification Authority  │             │               │      │          │                    │        │      │                          │
+│ RSA R2,O=SSL             │             │               │      │          │                    │        │      │                          │
+│ Corporation,L=Houston,S… │             │               │      │          │                    │        │      │                          │
+│ CN=IdenTrust Public      │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Sector Root CA           │             │               │      │          │                    │        │      │                          │
+│ 1,O=IdenTrust,C=US       │             │               │      │          │                    │        │      │                          │
+│ CN=vTrus ECC Root        │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA,O=iTrusChina          │             │               │      │          │                    │        │      │                          │
+│ Co.\,Ltd.,C=CN           │             │               │      │          │                    │        │      │                          │
+│ CN=DigiCert Global Root  │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ G3,OU=www.digicert.com,… │             │               │      │          │                    │        │      │                          │
+│ Inc,C=US                 │             │               │      │          │                    │        │      │                          │
+│ CN=SSL.com Root          │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certification Authority  │             │               │      │          │                    │        │      │                          │
+│ ECC,O=SSL                │             │               │      │          │                    │        │      │                          │
+│ Corporation,L=Houston,S… │             │               │      │          │                    │        │      │                          │
+│ CN=GTS Root R4,O=Google  │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Trust Services LLC,C=US  │             │               │      │          │                    │        │      │                          │
+│ CN=GTS Root R3,O=Google  │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Trust Services LLC,C=US  │             │               │      │          │                    │        │      │                          │
+│ CN=Microsoft ECC Root    │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certificate Authority    │             │               │      │          │                    │        │      │                          │
+│ 2017,O=Microsoft         │             │               │      │          │                    │        │      │                          │
+│ Corporation,C=US         │             │               │      │          │                    │        │      │                          │
+│ CN=DigiCert TLS RSA4096  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root G5,O=DigiCert\,     │             │               │      │          │                    │        │      │                          │
+│ Inc.,C=US                │             │               │      │          │                    │        │      │                          │
+│ 1.2.840.113549.1.9.1=in… │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ e-Szigno Root CA         │             │               │      │          │                    │        │      │                          │
+│ 2009,O=Microsec          │             │               │      │          │                    │        │      │                          │
+│ Ltd.,L=Budapest,C=HU     │             │               │      │          │                    │        │      │                          │
+│ CN=DigiCert Assured ID   │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ Root                     │             │               │      │          │                    │        │      │                          │
+│ CA,OU=www.digicert.com,… │             │               │      │          │                    │        │      │                          │
+│ Inc,C=US                 │             │               │      │          │                    │        │      │                          │
+│ CN=SecureSign Root       │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA12,O=Cybertrust Japan  │             │               │      │          │                    │        │      │                          │
+│ Co.\, Ltd.,C=JP          │             │               │      │          │                    │        │      │                          │
+│ CN=TWCA CYBER Root       │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA,OU=Root               │             │               │      │          │                    │        │      │                          │
+│ CA,O=TAIWAN-CA,C=TW      │             │               │      │          │                    │        │      │                          │
+│ CN=HARICA TLS ECC Root   │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA 2021,O=Hellenic       │             │               │      │          │                    │        │      │                          │
+│ Academic and Research    │             │               │      │          │                    │        │      │                          │
+│ Institutions CA,C=GR     │             │               │      │          │                    │        │      │                          │
+│ CN=emSign Root CA -      │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ G1,O=eMudhra             │             │               │      │          │                    │        │      │                          │
+│ Technologies             │             │               │      │          │                    │        │      │                          │
+│ Limited,OU=emSign        │             │               │      │          │                    │        │      │                          │
+│ PKI,C=IN                 │             │               │      │          │                    │        │      │                          │
+│ CN=Secure Global         │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ CA,O=SecureTrust         │             │               │      │          │                    │        │      │                          │
+│ Corporation,C=US         │             │               │      │          │                    │        │      │                          │
+│ CN=DigiCert Global Root  │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ CA,OU=www.digicert.com,… │             │               │      │          │                    │        │      │                          │
+│ Inc,C=US                 │             │               │      │          │                    │        │      │                          │
+│ CN=Entrust Root          │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certification Authority  │             │               │      │          │                    │        │      │                          │
+│ - G2,OU=(c) 2009         │             │               │      │          │                    │        │      │                          │
+│ Entrust\, Inc. - for     │             │               │      │          │                    │        │      │                          │
+│ authorized use           │             │               │      │          │                    │        │      │                          │
+│ only,OU=See              │             │               │      │          │                    │        │      │                          │
+│ www.entrust.net/legal-t… │             │               │      │          │                    │        │      │                          │
+│ Inc.,C=US                │             │               │      │          │                    │        │      │                          │
+│ CN=Hellenic Academic and │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Research Institutions    │             │               │      │          │                    │        │      │                          │
+│ ECC RootCA               │             │               │      │          │                    │        │      │                          │
+│ 2015,O=Hellenic Academic │             │               │      │          │                    │        │      │                          │
+│ and Research             │             │               │      │          │                    │        │      │                          │
+│ Institutions Cert.       │             │               │      │          │                    │        │      │                          │
+│ Authority,L=Athens,C=GR  │             │               │      │          │                    │        │      │                          │
+│ CN=Go Daddy Root         │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certificate Authority -  │             │               │      │          │                    │        │      │                          │
+│ G2,O=GoDaddy.com\,       │             │               │      │          │                    │        │      │                          │
+│ Inc.,L=Scottsdale,ST=Ar… │             │               │      │          │                    │        │      │                          │
+│ CN=TUBITAK Kamu SM SSL   │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Kok Sertifikasi - Surum  │             │               │      │          │                    │        │      │                          │
+│ 1,OU=Kamu Sertifikasyon  │             │               │      │          │                    │        │      │                          │
+│ Merkezi - Kamu           │             │               │      │          │                    │        │      │                          │
+│ SM,O=Turkiye Bilimsel ve │             │               │      │          │                    │        │      │                          │
+│ Teknolojik Arastirma     │             │               │      │          │                    │        │      │                          │
+│ Kurumu - TUBITAK,L=Gebze │             │               │      │          │                    │        │      │                          │
+│ - Kocaeli,C=TR           │             │               │      │          │                    │        │      │                          │
+│ CN=D-TRUST Root Class 3  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA 2 2009,O=D-Trust      │             │               │      │          │                    │        │      │                          │
+│ GmbH,C=DE                │             │               │      │          │                    │        │      │                          │
+│ CN=SecureSign Root       │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA14,O=Cybertrust Japan  │             │               │      │          │                    │        │      │                          │
+│ Co.\, Ltd.,C=JP          │             │               │      │          │                    │        │      │                          │
+│ CN=GlobalSign Root       │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ R46,O=GlobalSign         │             │               │      │          │                    │        │      │                          │
+│ nv-sa,C=BE               │             │               │      │          │                    │        │      │                          │
+│ CN=USERTrust ECC         │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Authority,O=The          │             │               │      │          │                    │        │      │                          │
+│ USERTRUST                │             │               │      │          │                    │        │      │                          │
+│ Network,L=Jersey         │             │               │      │          │                    │        │      │                          │
+│ City,ST=New Jersey,C=US  │             │               │      │          │                    │        │      │                          │
+│ OU=Security              │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Communication            │             │               │      │          │                    │        │      │                          │
+│ RootCA2,O=SECOM Trust    │             │               │      │          │                    │        │      │                          │
+│ Systems CO.\,LTD.,C=JP   │             │               │      │          │                    │        │      │                          │
+│ CN=COMODO RSA            │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Authority,O=COMODO CA    │             │               │      │          │                    │        │      │                          │
+│ Limited,L=Salford,ST=Gr… │             │               │      │          │                    │        │      │                          │
+│ Manchester,C=GB          │             │               │      │          │                    │        │      │                          │
+│ CN=DigiCert Trusted Root │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ G4,OU=www.digicert.com,… │             │               │      │          │                    │        │      │                          │
+│ Inc,C=US                 │             │               │      │          │                    │        │      │                          │
+│ CN=AC RAIZ FNMT-RCM      │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ SERVIDORES               │             │               │      │          │                    │        │      │                          │
+│ SEGUROS,2.5.4.97=VATES-… │             │               │      │          │                    │        │      │                          │
+│ CN=Trustwave Global ECC  │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ P384 Certification       │             │               │      │          │                    │        │      │                          │
+│ Authority,O=Trustwave    │             │               │      │          │                    │        │      │                          │
+│ Holdings\,               │             │               │      │          │                    │        │      │                          │
+│ Inc.,L=Chicago,ST=Illin… │             │               │      │          │                    │        │      │                          │
+│ CN=Actalis               │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Authentication Root      │             │               │      │          │                    │        │      │                          │
+│ CA,O=Actalis             │             │               │      │          │                    │        │      │                          │
+│ S.p.A./03358520967,L=Mi… │             │               │      │          │                    │        │      │                          │
+│ CN=Starfield Services    │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root Certificate         │             │               │      │          │                    │        │      │                          │
+│ Authority -              │             │               │      │          │                    │        │      │                          │
+│ G2,O=Starfield           │             │               │      │          │                    │        │      │                          │
+│ Technologies\,           │             │               │      │          │                    │        │      │                          │
+│ Inc.,L=Scottsdale,ST=Ar… │             │               │      │          │                    │        │      │                          │
+│ CN=BJCA Global Root      │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA2,O=BEIJING            │             │               │      │          │                    │        │      │                          │
+│ CERTIFICATE              │             │               │      │          │                    │        │      │                          │
+│ AUTHORITY,C=CN           │             │               │      │          │                    │        │      │                          │
+│ CN=Telekom Security TLS  │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ ECC Root 2020,O=Deutsche │             │               │      │          │                    │        │      │                          │
+│ Telekom Security         │             │               │      │          │                    │        │      │                          │
+│ GmbH,C=DE                │             │               │      │          │                    │        │      │                          │
+│ CN=Autoridad de          │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certificacion            │             │               │      │          │                    │        │      │                          │
+│ Firmaprofesional CIF     │             │               │      │          │                    │        │      │                          │
+│ A62634068,C=ES           │             │               │      │          │                    │        │      │                          │
+│ CN=TWCA Global Root      │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA,OU=Root               │             │               │      │          │                    │        │      │                          │
+│ CA,O=TAIWAN-CA,C=TW      │             │               │      │          │                    │        │      │                          │
+│ CN=Hongkong Post Root CA │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ 3,O=Hongkong Post,L=Hong │             │               │      │          │                    │        │      │                          │
+│ Kong,ST=Hong Kong,C=HK   │             │               │      │          │                    │        │      │                          │
+│ CN=Certum Trusted        │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ Network CA,OU=Certum     │             │               │      │          │                    │        │      │                          │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Authority,O=Unizeto      │             │               │      │          │                    │        │      │                          │
+│ Technologies S.A.,C=PL   │             │               │      │          │                    │        │      │                          │
+│ CN=CFCA EV ROOT,O=China  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Financial Certification  │             │               │      │          │                    │        │      │                          │
+│ Authority,C=CN           │             │               │      │          │                    │        │      │                          │
+│ CN=IdenTrust Commercial  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root CA                  │             │               │      │          │                    │        │      │                          │
+│ 1,O=IdenTrust,C=US       │             │               │      │          │                    │        │      │                          │
+│ CN=SwissSign Gold CA -   │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ G2,O=SwissSign AG,C=CH   │             │               │      │          │                    │        │      │                          │
+│ OU=certSIGN ROOT CA      │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ G2,O=CERTSIGN SA,C=RO    │             │               │      │          │                    │        │      │                          │
+│ CN=ISRG Root             │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ X2,O=Internet Security   │             │               │      │          │                    │        │      │                          │
+│ Research Group,C=US      │             │               │      │          │                    │        │      │                          │
+│ CN=Certum EC-384         │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA,OU=Certum             │             │               │      │          │                    │        │      │                          │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Authority,O=Asseco Data  │             │               │      │          │                    │        │      │                          │
+│ Systems S.A.,C=PL        │             │               │      │          │                    │        │      │                          │
+│ CN=OISTE WISeKey Global  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root GB CA,OU=OISTE      │             │               │      │          │                    │        │      │                          │
+│ Foundation               │             │               │      │          │                    │        │      │                          │
+│ Endorsed,O=WISeKey,C=CH  │             │               │      │          │                    │        │      │                          │
+│ CN=NetLock Arany (Class  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Gold)                    │             │               │      │          │                    │        │      │                          │
+│ Főtanúsítvány,OU=Tanúsí… │             │               │      │          │                    │        │      │                          │
+│ (Certification           │             │               │      │          │                    │        │      │                          │
+│ Services),O=NetLock      │             │               │      │          │                    │        │      │                          │
+│ Kft.,L=Budapest,C=HU     │             │               │      │          │                    │        │      │                          │
+│ CN=AffirmTrust           │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Premium,O=AffirmTrust,C… │             │               │      │          │                    │        │      │                          │
+│ CN=Entrust Root          │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Authority,OU=(c) 2006    │             │               │      │          │                    │        │      │                          │
+│ Entrust\,                │             │               │      │          │                    │        │      │                          │
+│ Inc.,OU=www.entrust.net… │             │               │      │          │                    │        │      │                          │
+│ is incorporated by       │             │               │      │          │                    │        │      │                          │
+│ reference,O=Entrust\,    │             │               │      │          │                    │        │      │                          │
+│ Inc.,C=US                │             │               │      │          │                    │        │      │                          │
+│ CN=DigiCert High         │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ Assurance EV Root        │             │               │      │          │                    │        │      │                          │
+│ CA,OU=www.digicert.com,… │             │               │      │          │                    │        │      │                          │
+│ Inc,C=US                 │             │               │      │          │                    │        │      │                          │
+│ CN=Certainly Root        │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ R1,O=Certainly,C=US      │             │               │      │          │                    │        │      │                          │
+│ CN=Sectigo Public Server │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Authentication Root      │             │               │      │          │                    │        │      │                          │
+│ R46,O=Sectigo            │             │               │      │          │                    │        │      │                          │
+│ Limited,C=GB             │             │               │      │          │                    │        │      │                          │
+│ CN=DigiCert Assured ID   │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root                     │             │               │      │          │                    │        │      │                          │
+│ G2,OU=www.digicert.com,… │             │               │      │          │                    │        │      │                          │
+│ Inc,C=US                 │             │               │      │          │                    │        │      │                          │
+│ CN=DigiCert Assured ID   │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root                     │             │               │      │          │                    │        │      │                          │
+│ G3,OU=www.digicert.com,… │             │               │      │          │                    │        │      │                          │
+│ Inc,C=US                 │             │               │      │          │                    │        │      │                          │
+│ C=DE,O=Atos,CN=Atos      │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ TrustedRoot Root CA RSA  │             │               │      │          │                    │        │      │                          │
+│ TLS 2021                 │             │               │      │          │                    │        │      │                          │
+│ CN=OISTE WISeKey Global  │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root GC CA,OU=OISTE      │             │               │      │          │                    │        │      │                          │
+│ Foundation               │             │               │      │          │                    │        │      │                          │
+│ Endorsed,O=WISeKey,C=CH  │             │               │      │          │                    │        │      │                          │
+│ CN=SSL.com Root          │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certification Authority  │             │               │      │          │                    │        │      │                          │
+│ RSA,O=SSL                │             │               │      │          │                    │        │      │                          │
+│ Corporation,L=Houston,S… │             │               │      │          │                    │        │      │                          │
+│ CN=QuoVadis Root CA      │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ 2,O=QuoVadis             │             │               │      │          │                    │        │      │                          │
+│ Limited,C=BM             │             │               │      │          │                    │        │      │                          │
+│ CN=emSign ECC Root CA -  │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ G3,O=eMudhra             │             │               │      │          │                    │        │      │                          │
+│ Technologies             │             │               │      │          │                    │        │      │                          │
+│ Limited,OU=emSign        │             │               │      │          │                    │        │      │                          │
+│ PKI,C=IN                 │             │               │      │          │                    │        │      │                          │
+│ CN=QuoVadis Root CA 3    │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ G3,O=QuoVadis            │             │               │      │          │                    │        │      │                          │
+│ Limited,C=BM             │             │               │      │          │                    │        │      │                          │
+│ CN=NAVER Global Root     │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Authority,O=NAVER        │             │               │      │          │                    │        │      │                          │
+│ BUSINESS PLATFORM        │             │               │      │          │                    │        │      │                          │
+│ Corp.,C=KR               │             │               │      │          │                    │        │      │                          │
+│ CN=vTrus Root            │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA,O=iTrusChina          │             │               │      │          │                    │        │      │                          │
+│ Co.\,Ltd.,C=CN           │             │               │      │          │                    │        │      │                          │
+│ CN=QuoVadis Root CA 1    │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ G3,O=QuoVadis            │             │               │      │          │                    │        │      │                          │
+│ Limited,C=BM             │             │               │      │          │                    │        │      │                          │
+│ CN=GTS Root R2,O=Google  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Trust Services LLC,C=US  │             │               │      │          │                    │        │      │                          │
+│ CN=D-TRUST EV Root CA 2  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ 2023,O=D-Trust GmbH,C=DE │             │               │      │          │                    │        │      │                          │
+│ CN=Amazon Root CA        │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ 1,O=Amazon,C=US          │             │               │      │          │                    │        │      │                          │
+│ CN=SSL.com TLS RSA Root  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA 2022,O=SSL            │             │               │      │          │                    │        │      │                          │
+│ Corporation,C=US         │             │               │      │          │                    │        │      │                          │
+│ CN=QuoVadis Root CA 2    │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ G3,O=QuoVadis            │             │               │      │          │                    │        │      │                          │
+│ Limited,C=BM             │             │               │      │          │                    │        │      │                          │
+│ CN=T-TeleSec GlobalRoot  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Class 2,OU=T-Systems     │             │               │      │          │                    │        │      │                          │
+│ Trust Center,O=T-Systems │             │               │      │          │                    │        │      │                          │
+│ Enterprise Services      │             │               │      │          │                    │        │      │                          │
+│ GmbH,C=DE                │             │               │      │          │                    │        │      │                          │
+│ CN=Trustwave Global ECC  │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ P256 Certification       │             │               │      │          │                    │        │      │                          │
+│ Authority,O=Trustwave    │             │               │      │          │                    │        │      │                          │
+│ Holdings\,               │             │               │      │          │                    │        │      │                          │
+│ Inc.,L=Chicago,ST=Illin… │             │               │      │          │                    │        │      │                          │
+│ CN=ISRG Root             │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ X1,O=Internet Security   │             │               │      │          │                    │        │      │                          │
+│ Research Group,C=US      │             │               │      │          │                    │        │      │                          │
+│ CN=Trustwave Global      │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Authority,O=Trustwave    │             │               │      │          │                    │        │      │                          │
+│ Holdings\,               │             │               │      │          │                    │        │      │                          │
+│ Inc.,L=Chicago,ST=Illin… │             │               │      │          │                    │        │      │                          │
+│ CN=Buypass Class 2 Root  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA,O=Buypass             │             │               │      │          │                    │        │      │                          │
+│ AS-983163327,C=NO        │             │               │      │          │                    │        │      │                          │
+│ CN=GLOBALTRUST           │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ 2020,O=e-commerce        │             │               │      │          │                    │        │      │                          │
+│ monitoring GmbH,C=AT     │             │               │      │          │                    │        │      │                          │
+│ C=ES,O=ACCV,OU=PKIACCV,… │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ CN=OISTE Server Root RSA │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ G1,O=OISTE               │             │               │      │          │                    │        │      │                          │
+│ Foundation,C=CH          │             │               │      │          │                    │        │      │                          │
+│ CN=UCA Global G2         │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root,O=UniTrust,C=CN     │             │               │      │          │                    │        │      │                          │
+│ CN=Hellenic Academic and │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Research Institutions    │             │               │      │          │                    │        │      │                          │
+│ RootCA 2015,O=Hellenic   │             │               │      │          │                    │        │      │                          │
+│ Academic and Research    │             │               │      │          │                    │        │      │                          │
+│ Institutions Cert.       │             │               │      │          │                    │        │      │                          │
+│ Authority,L=Athens,C=GR  │             │               │      │          │                    │        │      │                          │
+│ CN=SZAFIR ROOT           │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA2,O=Krajowa Izba       │             │               │      │          │                    │        │      │                          │
+│ Rozliczeniowa S.A.,C=PL  │             │               │      │          │                    │        │      │                          │
+│ CN=GlobalSign,O=GlobalS… │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ ECC Root CA - R4         │             │               │      │          │                    │        │      │                          │
+│ C=DE,O=Atos,CN=Atos      │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ TrustedRoot Root CA ECC  │             │               │      │          │                    │        │      │                          │
+│ TLS 2021                 │             │               │      │          │                    │        │      │                          │
+│ CN=Certainly Root        │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ E1,O=Certainly,C=US      │             │               │      │          │                    │        │      │                          │
+│ CN=e-Szigno TLS Root CA  │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ 2023,2.5.4.97=VATHU-235… │             │               │      │          │                    │        │      │                          │
+│ Ltd.,L=Budapest,C=HU     │             │               │      │          │                    │        │      │                          │
+│ CN=Certum Trusted        │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Network CA 2,OU=Certum   │             │               │      │          │                    │        │      │                          │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Authority,O=Unizeto      │             │               │      │          │                    │        │      │                          │
+│ Technologies S.A.,C=PL   │             │               │      │          │                    │        │      │                          │
+│ CN=emSign ECC Root CA -  │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ C3,O=eMudhra             │             │               │      │          │                    │        │      │                          │
+│ Inc,OU=emSign PKI,C=US   │             │               │      │          │                    │        │      │                          │
+│ CN=AffirmTrust Premium   │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ ECC,O=AffirmTrust,C=US   │             │               │      │          │                    │        │      │                          │
+│ CN=TrustAsia Global Root │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA G4,O=TrustAsia        │             │               │      │          │                    │        │      │                          │
+│ Technologies\, Inc.,C=CN │             │               │      │          │                    │        │      │                          │
+│ CN=e-Szigno Root CA      │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ 2017,2.5.4.97=VATHU-235… │             │               │      │          │                    │        │      │                          │
+│ Ltd.,L=Budapest,C=HU     │             │               │      │          │                    │        │      │                          │
+│ CN=FIRMAPROFESIONAL CA   │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ ROOT-A                   │             │               │      │          │                    │        │      │                          │
+│ WEB,2.5.4.97=VATES-A626… │             │               │      │          │                    │        │      │                          │
+│ SA,C=ES                  │             │               │      │          │                    │        │      │                          │
+│ CN=TWCA Root             │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Authority,OU=Root        │             │               │      │          │                    │        │      │                          │
+│ CA,O=TAIWAN-CA,C=TW      │             │               │      │          │                    │        │      │                          │
+│ CN=GDCA TrustAUTH R5     │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ ROOT,O=GUANG DONG        │             │               │      │          │                    │        │      │                          │
+│ CERTIFICATE AUTHORITY    │             │               │      │          │                    │        │      │                          │
+│ CO.\,LTD.,C=CN           │             │               │      │          │                    │        │      │                          │
+│ CN=TrustAsia TLS ECC     │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root CA,O=TrustAsia      │             │               │      │          │                    │        │      │                          │
+│ Technologies\, Inc.,C=CN │             │               │      │          │                    │        │      │                          │
+│ OU=ePKI Root             │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Authority,O=Chunghwa     │             │               │      │          │                    │        │      │                          │
+│ Telecom Co.\, Ltd.,C=TW  │             │               │      │          │                    │        │      │                          │
+│ CN=SSL.com TLS ECC Root  │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA 2022,O=SSL            │             │               │      │          │                    │        │      │                          │
+│ Corporation,C=US         │             │               │      │          │                    │        │      │                          │
+│ CN=Microsoft RSA Root    │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certificate Authority    │             │               │      │          │                    │        │      │                          │
+│ 2017,O=Microsoft         │             │               │      │          │                    │        │      │                          │
+│ Corporation,C=US         │             │               │      │          │                    │        │      │                          │
+│ CN=Sectigo Public Server │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Authentication Root      │             │               │      │          │                    │        │      │                          │
+│ E46,O=Sectigo            │             │               │      │          │                    │        │      │                          │
+│ Limited,C=GB             │             │               │      │          │                    │        │      │                          │
+│ CN=DigiCert Global Root  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ G2,OU=www.digicert.com,… │             │               │      │          │                    │        │      │                          │
+│ Inc,C=US                 │             │               │      │          │                    │        │      │                          │
+│ CN=GlobalSign,O=GlobalS… │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root CA - R3             │             │               │      │          │                    │        │      │                          │
+│ CN=GlobalSign Root       │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ E46,O=GlobalSign         │             │               │      │          │                    │        │      │                          │
+│ nv-sa,C=BE               │             │               │      │          │                    │        │      │                          │
+│ CN=UCA Extended          │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Validation               │             │               │      │          │                    │        │      │                          │
+│ Root,O=UniTrust,C=CN     │             │               │      │          │                    │        │      │                          │
+│ CN=Certigna Root         │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA,OU=0002               │             │               │      │          │                    │        │      │                          │
+│ 48146308100036,O=Dhimyo… │             │               │      │          │                    │        │      │                          │
+│ CN=GTS Root R1,O=Google  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Trust Services LLC,C=US  │             │               │      │          │                    │        │      │                          │
+│ CN=HARICA TLS RSA Root   │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA 2021,O=Hellenic       │             │               │      │          │                    │        │      │                          │
+│ Academic and Research    │             │               │      │          │                    │        │      │                          │
+│ Institutions CA,C=GR     │             │               │      │          │                    │        │      │                          │
+│ CN=TeliaSonera Root CA   │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ v1,O=TeliaSonera         │             │               │      │          │                    │        │      │                          │
+│ CN=TrustAsia Global Root │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA G3,O=TrustAsia        │             │               │      │          │                    │        │      │                          │
+│ Technologies\, Inc.,C=CN │             │               │      │          │                    │        │      │                          │
+│ CN=CA Disig Root         │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ R2,O=Disig               │             │               │      │          │                    │        │      │                          │
+│ a.s.,L=Bratislava,C=SK   │             │               │      │          │                    │        │      │                          │
+│ CN=Amazon Root CA        │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ 4,O=Amazon,C=US          │             │               │      │          │                    │        │      │                          │
+│ CN=Certigna,O=Dhimyotis… │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ CN=D-TRUST BR Root CA 1  │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ 2020,O=D-Trust GmbH,C=DE │             │               │      │          │                    │        │      │                          │
+│ CN=Security              │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Communication ECC        │             │               │      │          │                    │        │      │                          │
+│ RootCA1,O=SECOM Trust    │             │               │      │          │                    │        │      │                          │
+│ Systems CO.\,LTD.,C=JP   │             │               │      │          │                    │        │      │                          │
+│ CN=SecureSign Root       │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA15,O=Cybertrust Japan  │             │               │      │          │                    │        │      │                          │
+│ Co.\, Ltd.,C=JP          │             │               │      │          │                    │        │      │                          │
+│ CN=USERTrust RSA         │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Authority,O=The          │             │               │      │          │                    │        │      │                          │
+│ USERTRUST                │             │               │      │          │                    │        │      │                          │
+│ Network,L=Jersey         │             │               │      │          │                    │        │      │                          │
+│ City,ST=New Jersey,C=US  │             │               │      │          │                    │        │      │                          │
+│ OU=certSIGN ROOT         │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ CA,O=certSIGN,C=RO       │             │               │      │          │                    │        │      │                          │
+│ OU=AC RAIZ               │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ FNMT-RCM,O=FNMT-RCM,C=ES │             │               │      │          │                    │        │      │                          │
+│ CN=Buypass Class 3 Root  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA,O=Buypass             │             │               │      │          │                    │        │      │                          │
+│ AS-983163327,C=NO        │             │               │      │          │                    │        │      │                          │
+│ CN=D-TRUST Root Class 3  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA 2 EV 2009,O=D-Trust   │             │               │      │          │                    │        │      │                          │
+│ GmbH,C=DE                │             │               │      │          │                    │        │      │                          │
+│ CN=OISTE Server Root ECC │ certificate │ -             │    - │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ G1,O=OISTE               │             │               │      │          │                    │        │      │                          │
+│ Foundation,C=CH          │             │               │      │          │                    │        │      │                          │
+│ CN=Telekom Security TLS  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ RSA Root 2023,O=Deutsche │             │               │      │          │                    │        │      │                          │
+│ Telekom Security         │             │               │      │          │                    │        │      │                          │
+│ GmbH,C=DE                │             │               │      │          │                    │        │      │                          │
+│ CN=HiPKI Root CA -       │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ G1,O=Chunghwa Telecom    │             │               │      │          │                    │        │      │                          │
+│ Co.\, Ltd.,C=TW          │             │               │      │          │                    │        │      │                          │
+│ CN=SecureTrust           │ certificate │ -             │  112 │        0 │ broken             │ high   │    1 │ oci://student-api:lates… │
+│ CA,O=SecureTrust         │             │               │      │          │                    │        │      │                          │
+│ Corporation,C=US         │             │               │      │          │                    │        │      │                          │
+│ C=DE,O=Atos,CN=Atos      │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ TrustedRoot 2011         │             │               │      │          │                    │        │      │                          │
+│ CN=BJCA Global Root      │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA1,O=BEIJING            │             │               │      │          │                    │        │      │                          │
+│ CERTIFICATE              │             │               │      │          │                    │        │      │                          │
+│ AUTHORITY,C=CN           │             │               │      │          │                    │        │      │                          │
+│ CN=ANF Secure Server     │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Root CA,OU=ANF CA        │             │               │      │          │                    │        │      │                          │
+│ Raiz,O=ANF Autoridad de  │             │               │      │          │                    │        │      │                          │
+│ Certificacion,C=ES,2.5.… │             │               │      │          │                    │        │      │                          │
+│ CN=T-TeleSec GlobalRoot  │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ Class 3,OU=T-Systems     │             │               │      │          │                    │        │      │                          │
+│ Trust Center,O=T-Systems │             │               │      │          │                    │        │      │                          │
+│ Enterprise Services      │             │               │      │          │                    │        │      │                          │
+│ GmbH,C=DE                │             │               │      │          │                    │        │      │                          │
+│ CN=Certum Trusted Root   │ certificate │ -             │  112 │        0 │ quantum_vulnerable │ high   │    1 │ oci://student-api:lates… │
+│ CA,OU=Certum             │             │               │      │          │                    │        │      │                          │
+│ Certification            │             │               │      │          │                    │        │      │                          │
+│ Authority,O=Asseco Data  │             │               │      │          │                    │        │      │                          │
+│ Systems S.A.,C=PL        │             │               │      │          │                    │        │      │                          │
+└──────────────────────────┴─────────────┴───────────────┴──────┴──────────┴────────────────────┴────────┴──────┴──────────────────────────┘
+Summary: 172 unique assets | broken=24 weak=2 quantum_vulnerable=133 quantum_safe=12
